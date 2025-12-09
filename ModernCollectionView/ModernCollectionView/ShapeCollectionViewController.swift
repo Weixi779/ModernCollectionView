@@ -2,13 +2,8 @@ import UIKit
 import SwiftUI
 
 final class ShapeCollectionViewController: UICollectionViewController {
-    private typealias SectionID = Int
-    private typealias DataSource = UICollectionViewDiffableDataSource<SectionID, ShapeItem>
-    private typealias Snapshot = NSDiffableDataSourceSnapshot<SectionID, ShapeItem>
-
-    private var items: [ShapeItem] = ShapeItem.orderedSeedData()
-    private var runs: [[ShapeItem]] = []
-    private var dataSource: DataSource!
+    private let store = ShapeRunStore(initialItems: ShapeItem.orderedSeedData())
+    private var dataSource: ShapeDataSource!
 
     init() {
         super.init(collectionViewLayout: ShapeCollectionViewController.makeCompositionalLayout(runsProvider: { [] }))
@@ -24,6 +19,7 @@ final class ShapeCollectionViewController: UICollectionViewController {
         title = "Shape Layout"
         collectionView.backgroundColor = .systemGroupedBackground
         collectionView.setCollectionViewLayout(makeCompositionalLayout(), animated: false)
+        configureNavigation()
         configureDataSource()
         applySnapshot(animating: false)
     }
@@ -31,216 +27,102 @@ final class ShapeCollectionViewController: UICollectionViewController {
 
 // MARK: - Layout & Runs
 private extension ShapeCollectionViewController {
-    static func makeCompositionalLayout(runsProvider: @escaping () -> [[ShapeItem]]) -> UICollectionViewLayout {
+    func configureNavigation() {
+        let addAction = UIAction(title: "Add", image: UIImage(systemName: "plus")) { [weak self] _ in
+            self?.insertItem()
+        }
+        let shuffleAction = UIAction(title: "Shuffle", image: UIImage(systemName: "shuffle")) { [weak self] _ in
+            self?.shuffleItems()
+        }
+        let resetAction = UIAction(title: "Reset", image: UIImage(systemName: "arrow.counterclockwise")) { [weak self] _ in
+            self?.resetData()
+        }
+
+        let menu = UIMenu(children: [addAction, shuffleAction, resetAction])
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: nil, image: UIImage(systemName: "ellipsis.circle"), primaryAction: nil, menu: menu)
+    }
+
+    static func makeCompositionalLayout(runsProvider: @escaping () -> [[ShapeItem]]) -> UICollectionViewCompositionalLayout {
         UICollectionViewCompositionalLayout { sectionIndex, environment in
             let runs = runsProvider()
             guard sectionIndex < runs.count else { return nil }
-            let run = runs[sectionIndex]
-
-            if run.count <= 1 {
-                let itemSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0),
-                                                      heightDimension: .absolute(90))
-                let item = NSCollectionLayoutItem(layoutSize: itemSize)
-                item.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16)
-
-                let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0),
-                                                       heightDimension: .estimated(100))
-                let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: [item])
-
-                let section = NSCollectionLayoutSection(group: group)
-                section.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0)
-                return section
-            }
-
-            // Grid layout for multiple items in the same run; wrap to new rows if width is constrained.
-            let availableWidth = environment.container.effectiveContentSize.width
-            let horizontalPadding: CGFloat = 16
-            let horizontalSpacing: CGFloat = 12
-            let minItemWidth: CGFloat = 150
-            let usableWidth = max(0, availableWidth - (horizontalPadding * 2))
-            let columns = max(1, Int(floor((usableWidth + horizontalSpacing) / (minItemWidth + horizontalSpacing))))
-            let itemWidthFraction = 1.0 / CGFloat(columns)
-
-            let itemSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(itemWidthFraction),
-                                                  heightDimension: .absolute(130))
-            let item = NSCollectionLayoutItem(layoutSize: itemSize)
-            item.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8)
-
-            let groupHeight: CGFloat = 146
-            let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0),
-                                                   heightDimension: .absolute(groupHeight))
-            let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, subitem: item, count: columns)
-            group.interItemSpacing = .fixed(horizontalSpacing)
-
-            let section = NSCollectionLayoutSection(group: group)
-            section.interGroupSpacing = 0
-            section.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: horizontalPadding, bottom: 8, trailing: horizontalPadding)
-            section.orthogonalScrollingBehavior = .none
-            return section
+            return sectionLayout()
         }
+    }
+
+    static func sectionLayout() -> NSCollectionLayoutSection {
+        let itemSize = NSCollectionLayoutSize(
+            widthDimension: .fractionalWidth(1.0),
+            heightDimension: .estimated(180)
+        )
+        let item = NSCollectionLayoutItem(layoutSize: itemSize)
+        item.contentInsets = .zero
+
+        let groupSize = NSCollectionLayoutSize(
+            widthDimension: .fractionalWidth(1.0),
+            heightDimension: .estimated(200)
+        )
+        let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: [item])
+
+        let section = NSCollectionLayoutSection(group: group)
+        section.interGroupSpacing = 8
+        section.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0)
+        return section
     }
 
     func makeCompositionalLayout() -> UICollectionViewLayout {
         ShapeCollectionViewController.makeCompositionalLayout { [weak self] in
-            self?.runs ?? []
+            self?.store.runs ?? []
         }
-    }
-
-    func computeRuns(from source: [ShapeItem]) -> [[ShapeItem]] {
-        var result: [[ShapeItem]] = []
-        var buffer: [ShapeItem] = []
-        var currentShape: ShapeKind?
-
-        func flush() {
-            guard !buffer.isEmpty else { return }
-            result.append(buffer)
-            buffer.removeAll()
-        }
-
-        for item in source {
-            if currentShape == nil {
-                currentShape = item.shape
-            }
-
-            if item.shape == currentShape {
-                buffer.append(item)
-            } else {
-                flush()
-                currentShape = item.shape
-                buffer.append(item)
-            }
-        }
-        flush()
-        return result
-    }
-
-    func layoutStyle(for item: ShapeItem) -> LayoutStyle {
-        for run in runs where run.contains(where: { $0.id == item.id }) {
-            return run.count > 1 ? .horizontal : .single
-        }
-        return .single
     }
 }
 
 // MARK: - DataSource & Snapshot
 private extension ShapeCollectionViewController {
     func configureDataSource() {
-        let cellRegistration = UICollectionView.CellRegistration<UICollectionViewCell, ShapeItem> { [weak self] cell, _, item in
-            guard let self else { return }
-            let style = self.layoutStyle(for: item)
+        let cellRegistration = UICollectionView.CellRegistration<UICollectionViewCell, ItemID> { [weak self] cell, _, itemID in
+            guard let self, let run = store.run(for: itemID) else { return }
             cell.contentConfiguration = UIHostingConfiguration {
-                CellView(item: item, style: style)
+                ShapeItemsCellView(items: run)
             }
             cell.backgroundConfiguration = UIBackgroundConfiguration.clear()
         }
 
-        dataSource = DataSource(collectionView: collectionView) { collectionView, indexPath, item in
-            collectionView.dequeueConfiguredReusableCell(using: cellRegistration, for: indexPath, item: item)
+        dataSource = ShapeDataSource(collectionView: collectionView) { collectionView, indexPath, itemID in
+            collectionView.dequeueConfiguredReusableCell(using: cellRegistration, for: indexPath, item: itemID)
         }
     }
 
     func applySnapshot(animating: Bool = true) {
-        runs = computeRuns(from: items)
-        var snapshot = Snapshot()
-        for (index, run) in runs.enumerated() {
-            snapshot.appendSections([index])
-            snapshot.appendItems(run, toSection: index)
-        }
+        let snapshot = store.snapshot()
         dataSource.apply(snapshot, animatingDifferences: animating)
-        collectionView.collectionViewLayout.invalidateLayout()
     }
 }
 
 // MARK: - Actions
 private extension ShapeCollectionViewController {
     func shuffleItems() {
-        items.shuffle()
+        store.shuffle()
         applySnapshot()
     }
 
     func insertItem() {
         let shape = ShapeKind.allCases.randomElement() ?? .square
-        let newID = (items.map { $0.id }.max() ?? 0) + 1
-        let new = ShapeItem(id: newID,
-                            shape: shape,
-                            title: "\(shape.rawValue.capitalized) \(items.count + 1)",
-                            subtitle: "Generated",
-                            content: "Added for testing layout grouping.")
-        items.insert(new, at: 0)
-        applySnapshot()
+        let newID = (store.items.map { $0.id }.max() ?? 0) + 1
+        let newItem = ShapeItem(id: newID, shape: shape, size: 80)
+
+        var snapshot = dataSource.snapshot()
+        store.append(newItem, snapshot: &snapshot)
+        dataSource.apply(snapshot, animatingDifferences: true)
     }
 
     @objc
     func resetData() {
-        items = ShapeItem.orderedSeedData()
+        store.reset(to: ShapeItem.orderedSeedData())
         applySnapshot()
-    }
-}
-
-// MARK: - UI Helpers
-private enum LayoutStyle {
-    case single
-    case horizontal
-}
-
-private struct CellView: View {
-    let item: ShapeItem
-    let style: LayoutStyle
-
-    var body: some View {
-        switch style {
-        case .single:
-            singleView
-        case .horizontal:
-            cardView
-        }
-    }
-
-    private var singleView: some View {
-        HStack(alignment: .top, spacing: 12) {
-            shapeIcon
-            VStack(alignment: .leading, spacing: 4) {
-                Text(item.title).font(.headline)
-                Text(item.subtitle).font(.subheadline).foregroundStyle(.secondary)
-                Text(item.content).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
-            }
-            Spacer()
-        }
-        .padding(.vertical, 8)
-        .padding(.horizontal, 4)
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-    }
-
-    private var cardView: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            shapeIcon
-                .frame(height: 24)
-            Text(item.title).font(.headline)
-            Text(item.subtitle).font(.subheadline).foregroundStyle(.secondary)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-    }
-
-    private var shapeIcon: some View {
-        Image(systemName: item.shape.systemImageName)
-            .foregroundColor(Color(item.shape.uiColor))
     }
 }
 
 #Preview {
     ShapeCollectionViewController()
-}
-
-private extension ShapeKind {
-    var uiColor: UIColor {
-        switch self {
-        case .square: return .systemBlue
-        case .circle: return .systemGreen
-        case .triangle: return .systemOrange
-        case .diamond: return .systemPink
-        }
-    }
 }
