@@ -4,9 +4,10 @@ struct ShapeItemCellView: View {
     let item: ShapeItem
 
     var body: some View {
+        let displaySize = min(item.size, 120)
         Image(systemName: item.shape.systemImageName)
-            .foregroundColor(Color(item.shape.uiColor))
-            .font(.system(size: item.size, weight: .bold))
-            .frame(width: item.size, height: item.size)
+            .foregroundColor(Color(ShapeColor(value: item.color).uiColor))
+            .font(.system(size: displaySize, weight: .bold))
+            .frame(width: displaySize, height: displaySize)
     }
 }

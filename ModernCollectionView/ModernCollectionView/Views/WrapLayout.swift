@@ -1,0 +1,56 @@
+import SwiftUI
+
+/// Simple wrapping layout for horizontally flowing items.
+struct WrapLayout: Layout {
+    var itemSpacing: CGFloat
+    var lineSpacing: CGFloat
+
+    init(itemSpacing: CGFloat = 8, lineSpacing: CGFloat = 8) {
+        self.itemSpacing = itemSpacing
+        self.lineSpacing = lineSpacing
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions().width
+        var currentX: CGFloat = 0
+        var currentY: CGFloat = 0
+        var lineHeight: CGFloat = 0
+
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if currentX > 0 && currentX + size.width + itemSpacing > width {
+                currentX = 0
+                currentY += lineHeight + lineSpacing
+                lineHeight = 0
+            }
+            currentX += size.width + (currentX > 0 ? itemSpacing : 0)
+            lineHeight = max(lineHeight, size.height)
+        }
+
+        return CGSize(width: width,
+                      height: currentY + lineHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var currentX = bounds.minX
+        var currentY = bounds.minY
+        var lineHeight: CGFloat = 0
+
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if currentX > bounds.minX && currentX + size.width + itemSpacing > bounds.maxX {
+                currentX = bounds.minX
+                currentY += lineHeight + lineSpacing
+                lineHeight = 0
+            }
+
+            subview.place(
+                at: CGPoint(x: currentX, y: currentY),
+                proposal: ProposedViewSize(width: size.width, height: size.height)
+            )
+
+            currentX += size.width + itemSpacing
+            lineHeight = max(lineHeight, size.height)
+        }
+    }
+}

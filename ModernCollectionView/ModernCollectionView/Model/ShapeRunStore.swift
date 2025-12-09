@@ -2,9 +2,8 @@ import UIKit
 
 /// Maintains runs of consecutive shapes and provides helper APIs to mutate a snapshot.
 typealias SectionID = Int
-typealias ItemID = Int
-typealias ShapeSnapshot = NSDiffableDataSourceSnapshot<SectionID, ItemID>
-typealias ShapeDataSource = UICollectionViewDiffableDataSource<SectionID, ItemID>
+typealias ShapeSnapshot = NSDiffableDataSourceSnapshot<SectionID, ShapeItem>
+typealias ShapeDataSource = UICollectionViewDiffableDataSource<SectionID, ShapeItem>
 
 final class ShapeRunStore {
 
@@ -16,8 +15,8 @@ final class ShapeRunStore {
         self.runs = ShapeRunStore.groupedRuns(from: initialItems)
     }
 
-    func run(for id: ItemID) -> [ShapeItem]? {
-        runs.first(where: { $0.first?.id == id })
+    func run(for item: ShapeItem) -> [ShapeItem]? {
+        runs.first(where: { $0.first?.id == item.id })
     }
 
     func reset(to newItems: [ShapeItem]) {
@@ -35,16 +34,14 @@ final class ShapeRunStore {
     /// Otherwise, append a new section and item.
     func append(_ item: ShapeItem, snapshot: inout ShapeSnapshot) {
         items.append(item)
-        if var last = runs.last, let lastShape = last.first?.shape, lastShape == item.shape {
+        if var last = runs.last, let first = last.first, first.shape == item.shape {
             last.append(item)
             runs[runs.count - 1] = last
-            guard let sectionID = last.first?.id else { return }
-            snapshot.reconfigureItems([sectionID])
+            snapshot.reconfigureItems([first])
         } else {
-            let sectionID = item.id
             runs.append([item])
-            snapshot.appendSections([sectionID])
-            snapshot.appendItems([sectionID], toSection: sectionID)
+            snapshot.appendSections([item.id])
+            snapshot.appendItems([item], toSection: item.id)
         }
     }
 
@@ -52,9 +49,9 @@ final class ShapeRunStore {
     func snapshot() -> ShapeSnapshot {
         var snapshot = ShapeSnapshot()
         for run in runs {
-            guard let sectionID = run.first?.id else { continue }
-            snapshot.appendSections([sectionID])
-            snapshot.appendItems([sectionID], toSection: sectionID)
+            guard let sectionItem = run.first else { continue }
+            snapshot.appendSections([sectionItem.id])
+            snapshot.appendItems([sectionItem], toSection: sectionItem.id)
         }
         return snapshot
     }
