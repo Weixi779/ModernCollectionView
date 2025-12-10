@@ -11,7 +11,7 @@ import SwiftUI
 struct ModernCollectionViewApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ShapeCollectionView()
         }
     }
 }

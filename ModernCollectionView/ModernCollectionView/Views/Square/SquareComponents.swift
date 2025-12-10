@@ -1,4 +1,19 @@
+import UIKit
 import SwiftUI
+
+// Square-specific SwiftUI view and layout helpers.
+struct SquareItemView: View {
+    let content: ShapeContent
+    var onTap: () -> Void = {}
+
+    var body: some View {
+        let displaySize = min(content.size, 120)
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(Color(ShapeColor(value: content.color).uiColor))
+            .frame(width: displaySize, height: displaySize)
+            .onTapGesture(perform: onTap)
+    }
+}
 
 /// Simple wrapping layout for horizontally flowing items.
 struct WrapLayout: Layout {
@@ -27,8 +42,7 @@ struct WrapLayout: Layout {
             lineHeight = max(lineHeight, size.height)
         }
 
-        return CGSize(width: width,
-                      height: currentY + lineHeight)
+        return CGSize(width: width, height: currentY + lineHeight)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -52,5 +66,23 @@ struct WrapLayout: Layout {
             currentX += size.width + itemSpacing
             lineHeight = max(lineHeight, size.height)
         }
+    }
+}
+
+/// Square cell dedicated to hosting wrapped square items.
+final class SquareShapeCell: UICollectionViewCell {
+    func configure(contents: [ShapeContent], onTap: @escaping (Int) -> Void) {
+        contentConfiguration = UIHostingConfiguration {
+            WrapLayout(itemSpacing: 12, lineSpacing: 12) {
+                ForEach(Array(contents.enumerated()), id: \.offset) { element in
+                    SquareItemView(content: element.element) {
+                        onTap(element.offset)
+                    }
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 12)
+        }
+        backgroundConfiguration = UIBackgroundConfiguration.clear()
     }
 }

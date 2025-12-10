@@ -1,15 +1,11 @@
 import SwiftUI
 import UIKit
 
-struct ContentView: View {
+struct ShapeCollectionView: View {
     var body: some View {
         ShapeContainer()
             .ignoresSafeArea()
     }
-}
-
-#Preview {
-    ContentView()
 }
 
 private struct ShapeContainer: UIViewControllerRepresentable {
