@@ -2,17 +2,13 @@ import SwiftUI
 
 struct ShapeItemsCellView: View {
     let shapeKind: ShapeKind
-    let items: [(id: Int, content: ShapeContent)]
-    var onItemTap: ((Int) -> Void)?
+    let content: ShapeContent
+    var onItemTap: (() -> Void)?
 
     var body: some View {
-        WrapLayout(itemSpacing: 12, lineSpacing: 12) {
-            ForEach(items, id: \.id) { element in
-                view(for: shapeKind, content: element.content) { onItemTap?(element.id) }
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        view(for: shapeKind, content: content, onTap: { onItemTap?() })
+            .padding(.horizontal, 12)
+            .padding(.vertical, 12)
     }
 
     @ViewBuilder

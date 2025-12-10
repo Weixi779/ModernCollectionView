@@ -58,7 +58,7 @@ private extension ShapeCollectionViewController {
 
     func makeCompositionalLayout() -> UICollectionViewLayout {
         ShapeCollectionViewController.makeCompositionalLayout { [weak self] in
-            self?.store.groups ?? []
+            self?.store.items.map { [$0] } ?? []
         }
     }
 }
@@ -85,13 +85,14 @@ private extension ShapeCollectionViewController {
 private extension ShapeCollectionViewController {
     func configureDataSource() {
         let cellRegistration = UICollectionView.CellRegistration<UICollectionViewCell, ShapeItem> { [weak self] cell, _, item in
-            guard let self, let payload = store.groupContent(for: item.id) else { return }
-            let provider = HostingContentConfigProvider<ShapeItemsCellView, (shape: ShapeKind, items: [(id: Int, content: ShapeContent)])> { payload in
-                ShapeItemsCellView(shapeKind: payload.shape, items: payload.items, onItemTap: { [weak self] tappedID in
-                    self?.handleTap(on: tappedID)
+            guard let self, let latest = store.item(for: item.id) else { return }
+            let shapeModel = (shape: latest.shape, content: latest.content)
+            let provider = HostingContentConfigProvider<ShapeItemsCellView, (shape: ShapeKind, content: ShapeContent)> { _ in
+                ShapeItemsCellView(shapeKind: shapeModel.shape, content: shapeModel.content, onItemTap: { [weak self] in
+                    self?.handleTap(on: item.id)
                 })
             }
-            cell.contentConfiguration = provider.configuration(for: payload)
+            cell.contentConfiguration = provider.configuration(for: shapeModel)
             cell.backgroundConfiguration = UIBackgroundConfiguration.clear()
         }
 
