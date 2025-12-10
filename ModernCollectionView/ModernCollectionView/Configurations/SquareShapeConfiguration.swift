@@ -1,10 +1,20 @@
 import UIKit
 import SwiftUI
 
-struct SquareContentConfiguration: UIContentConfiguration {
+struct SquareShapeConfiguration: UnifiedShapeConfiguration {
     let itemID: Int
     let contents: [ShapeContent]
     weak var tapDelegate: ShapeTapHandling?
+
+    init(item: ShapeItem, tapDelegate: ShapeTapHandling?) {
+        self.tapDelegate = tapDelegate
+        self.itemID = item.id
+        if case .square(let contents) = item.model {
+            self.contents = contents
+        } else {
+            self.contents = []
+        }
+    }
 
     func makeContentView() -> UIView & UIContentView {
         UIHostingConfiguration {
@@ -21,7 +31,5 @@ struct SquareContentConfiguration: UIContentConfiguration {
         .makeContentView()
     }
 
-    func updated(for state: UIConfigurationState) -> SquareContentConfiguration {
-        self
-    }
+    func updated(for state: UIConfigurationState) -> SquareShapeConfiguration { self }
 }

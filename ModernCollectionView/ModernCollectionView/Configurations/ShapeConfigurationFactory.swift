@@ -6,14 +6,14 @@ final class ShapeConfigurationFactory {
 
     func configuration(for item: ShapeItem) -> UIContentConfiguration {
         switch item.model {
-        case .square(let contents):
-            return SquareContentConfiguration(itemID: item.id, contents: contents, tapDelegate: tapDelegate)
-        case .circle(let content):
-            return CircleContentConfiguration(itemID: item.id, content: content, tapDelegate: tapDelegate)
-        case .triangle(let content):
-            return TriangleContentConfiguration(itemID: item.id, content: content, tapDelegate: tapDelegate)
-        case .diamond(let content):
-            return DiamondContentConfiguration(itemID: item.id, content: content, tapDelegate: tapDelegate)
+        case .square:
+            return SquareShapeConfiguration(item: item, tapDelegate: tapDelegate)
+        case .circle:
+            return CircleShapeConfiguration(item: item, tapDelegate: tapDelegate)
+        case .triangle:
+            return TriangleShapeConfiguration(item: item, tapDelegate: tapDelegate)
+        case .diamond:
+            return DiamondShapeConfiguration(item: item, tapDelegate: tapDelegate)
         }
     }
 }

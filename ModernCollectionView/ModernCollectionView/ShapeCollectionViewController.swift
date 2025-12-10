@@ -23,6 +23,7 @@ final class ShapeCollectionViewController: UICollectionViewController {
         collectionView.setCollectionViewLayout(makeCompositionalLayout(), animated: false)
         configureNavigation()
         configurationFactory.tapDelegate = self
+        registerCells()
         configureDataSource()
         applySnapshot(animating: false)
     }
@@ -85,15 +86,35 @@ private extension ShapeCollectionViewController {
 
 // MARK: - DataSource & Snapshot
 private extension ShapeCollectionViewController {
-    func configureDataSource() {
-        let cellRegistration = UICollectionView.CellRegistration<UICollectionViewCell, ShapeItem> { [weak self] cell, _, item in
-            guard let self else { return }
-            cell.contentConfiguration = configurationFactory.configuration(for: item)
-            cell.backgroundConfiguration = UIBackgroundConfiguration.clear()
-        }
+    func registerCells() {
+        collectionView.register(SquareConfigurationCell.self)
+        collectionView.register(CircleConfigurationCell.self)
+        collectionView.register(TriangleConfigurationCell.self)
+        collectionView.register(DiamondConfigurationCell.self)
+    }
 
-        dataSource = ShapeDataSource(collectionView: collectionView) { collectionView, indexPath, item in
-            collectionView.dequeueConfiguredReusableCell(using: cellRegistration, for: indexPath, item: item)
+    func configureDataSource() {
+        dataSource = ShapeDataSource(collectionView: collectionView) { [weak self] collectionView, indexPath, item in
+            guard let self, let latest = store.item(for: item.id) else { return UICollectionViewCell() }
+
+            switch latest.model {
+            case .square:
+                let cell: SquareConfigurationCell = collectionView.dequeueReusableCell(for: indexPath)
+                cell.shapeConfiguration = configurationFactory.configuration(for: latest)
+                return cell
+            case .circle:
+                let cell: CircleConfigurationCell = collectionView.dequeueReusableCell(for: indexPath)
+                cell.shapeConfiguration = configurationFactory.configuration(for: latest)
+                return cell
+            case .triangle:
+                let cell: TriangleConfigurationCell = collectionView.dequeueReusableCell(for: indexPath)
+                cell.shapeConfiguration = configurationFactory.configuration(for: latest)
+                return cell
+            case .diamond:
+                let cell: DiamondConfigurationCell = collectionView.dequeueReusableCell(for: indexPath)
+                cell.shapeConfiguration = configurationFactory.configuration(for: latest)
+                return cell
+            }
         }
     }
 
