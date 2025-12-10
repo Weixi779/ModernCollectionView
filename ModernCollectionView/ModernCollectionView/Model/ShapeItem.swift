@@ -43,17 +43,6 @@ struct ShapeItem: Identifiable, Sendable {
 }
 
 nonisolated extension ShapeItem: Hashable {
-    static func == (lhs: ShapeItem, rhs: ShapeItem) -> Bool {
-        lhs.id == rhs.id &&
-        lhs.shape == rhs.shape &&
-        lhs.size == rhs.size &&
-        lhs.color == rhs.color
-    }
-
-    func hash(into hasher: inout Hasher) {
-        hasher.combine(id)
-        hasher.combine(shape)
-        hasher.combine(size)
-        hasher.combine(color)
-    }
+    static func == (lhs: ShapeItem, rhs: ShapeItem) -> Bool { lhs.id == rhs.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }

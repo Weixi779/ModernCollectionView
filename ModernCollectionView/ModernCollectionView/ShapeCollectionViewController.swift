@@ -84,8 +84,8 @@ private extension ShapeCollectionViewController {
 // MARK: - DataSource & Snapshot
 private extension ShapeCollectionViewController {
     func configureDataSource() {
-        let cellRegistration = UICollectionView.CellRegistration<UICollectionViewCell, ShapeItem> { [weak self] cell, _, item in
-            guard let self, let group = store.group(for: item) else { return }
+        let cellRegistration = UICollectionView.CellRegistration<UICollectionViewCell, ItemID> { [weak self] cell, _, itemID in
+            guard let self, let group = store.group(for: itemID) else { return }
             cell.contentConfiguration = UIHostingConfiguration {
                 ShapeItemsCellView(items: group, onItemTap: { [weak self] tapped in
                     self?.handleTap(on: tapped)
@@ -94,8 +94,8 @@ private extension ShapeCollectionViewController {
             cell.backgroundConfiguration = UIBackgroundConfiguration.clear()
         }
 
-        dataSource = ShapeDataSource(collectionView: collectionView) { collectionView, indexPath, item in
-            collectionView.dequeueConfiguredReusableCell(using: cellRegistration, for: indexPath, item: item)
+        dataSource = ShapeDataSource(collectionView: collectionView) { collectionView, indexPath, itemID in
+            collectionView.dequeueConfiguredReusableCell(using: cellRegistration, for: indexPath, item: itemID)
         }
     }
 
@@ -122,9 +122,15 @@ private extension ShapeCollectionViewController {
     }
 
     func handleTap(on item: ShapeItem) {
+        guard let headID = store.randomizeAppearance(of: item.id) else {
+            print("handleTap: no headID for item \(item.id)")
+            return
+        }
         var snapshot = dataSource.snapshot()
-        store.randomizeAppearance(of: item, snapshot: &snapshot)
+        print("handleTap: item \(item.id) headID \(headID) before reload, items: \(snapshot.itemIdentifiers)")
+        snapshot.reloadItems([headID])
         dataSource.apply(snapshot, animatingDifferences: true)
+        print("handleTap: applied snapshot with reload for \(headID)")
     }
 
     @objc

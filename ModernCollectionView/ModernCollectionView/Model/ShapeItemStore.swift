@@ -1,9 +1,10 @@
 import UIKit
 
-/// Maintains runs of consecutive shapes and provides helper APIs to mutate a snapshot.
+/// Maintains groups of consecutive shapes and provides helper APIs to mutate a snapshot.
 typealias SectionID = Int
-typealias ShapeSnapshot = NSDiffableDataSourceSnapshot<SectionID, ShapeItem>
-typealias ShapeDataSource = UICollectionViewDiffableDataSource<SectionID, ShapeItem>
+typealias ItemID = Int
+typealias ShapeSnapshot = NSDiffableDataSourceSnapshot<SectionID, ItemID>
+typealias ShapeDataSource = UICollectionViewDiffableDataSource<SectionID, ItemID>
 
 final class ShapeItemStore {
 
@@ -19,8 +20,12 @@ final class ShapeItemStore {
         items.count
     }
 
-    func group(for item: ShapeItem) -> [ShapeItem]? {
-        groups.first(where: { $0.first?.id == item.id })
+    func item(for id: ItemID) -> ShapeItem? {
+        items.first(where: { $0.id == id })
+    }
+
+    func group(for id: ItemID) -> [ShapeItem]? {
+        groups.first(where: { $0.first?.id == id })
     }
 
     func reset(to newItems: [ShapeItem]) {
@@ -33,21 +38,20 @@ final class ShapeItemStore {
         groups = Self.makeGroups(from: items)
     }
 
-    /// Randomize size and color for a given item, keeping run grouping intact,
-    /// and update the provided snapshot to reconfigure the section head.
-    func randomizeAppearance(of item: ShapeItem, snapshot: inout ShapeSnapshot) {
-        guard let itemsIndex = items.firstIndex(of: item) else { return }
-        guard let groupIndex = groups.firstIndex(where: { group in group.contains(item) }) else { return }
-        let headBeforeMutation = groups[groupIndex].first
+    /// Randomize size and color for a given item id, keeping groups intact.
+    /// Returns the updated group head id to allow callers to reconfigure that identifier.
+    func randomizeAppearance(of id: ItemID) -> ItemID? {
+        guard let itemsIndex = items.firstIndex(where: { $0.id == id }) else { return nil }
+        guard let groupIndex = groups.firstIndex(where: { group in group.contains(where: { $0.id == id }) }) else { return nil }
 
-        let mutated = item.withRandomizedAppearance()
+        let mutated = items[itemsIndex].withRandomizedAppearance()
 
         items[itemsIndex] = mutated
-        groups[groupIndex] = groups[groupIndex].map { $0 == item ? mutated : $0 }
+        groups[groupIndex] = groups[groupIndex].map { $0.id == id ? mutated : $0 }
 
-        if let head = headBeforeMutation {
-            snapshot.reconfigureItems([head])
-        }
+        let headID = groups[groupIndex].first?.id
+        print("randomizeAppearance: mutated id \(id) -> size \(mutated.size), color \(mutated.color), headID \(headID ?? -1)")
+        return headID
     }
 
     /// Append a new item and update the provided snapshot in-place.
@@ -58,11 +62,11 @@ final class ShapeItemStore {
         if var last = groups.last, let first = last.first, first.shape == item.shape {
             last.append(item)
             groups[groups.count - 1] = last
-            snapshot.reconfigureItems([first])
+            snapshot.reconfigureItems([first.id])
         } else {
             groups.append([item])
             snapshot.appendSections([item.id])
-            snapshot.appendItems([item], toSection: item.id)
+            snapshot.appendItems([item.id], toSection: item.id)
         }
     }
 
@@ -72,36 +76,19 @@ final class ShapeItemStore {
         for group in groups {
             guard let sectionItem = group.first else { continue }
             snapshot.appendSections([sectionItem.id])
-            snapshot.appendItems([sectionItem], toSection: sectionItem.id)
+            snapshot.appendItems([sectionItem.id], toSection: sectionItem.id)
         }
         return snapshot
     }
 
     private static func makeGroups(from items: [ShapeItem]) -> [[ShapeItem]] {
-        var result: [[ShapeItem]] = []
-        var buffer: [ShapeItem] = []
-        var currentShape: ShapeKind?
-
-        func flush() {
-            guard !buffer.isEmpty else { return }
-            result.append(buffer)
-            buffer.removeAll()
-        }
-
-        for item in items {
-            if currentShape == nil {
-                currentShape = item.shape
-            }
-
-            if item.shape == currentShape {
-                buffer.append(item)
+        return items.reduce(into: [[ShapeItem]]()) { result, item in
+            if var last = result.last, let first = last.first, first.shape == item.shape {
+                last.append(item)
+                result[result.count - 1] = last
             } else {
-                flush()
-                currentShape = item.shape
-                buffer.append(item)
+                result.append([item])
             }
         }
-        flush()
-        return result
     }
 }
