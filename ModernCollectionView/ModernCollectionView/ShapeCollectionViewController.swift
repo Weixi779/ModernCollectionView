@@ -86,11 +86,12 @@ private extension ShapeCollectionViewController {
     func configureDataSource() {
         let cellRegistration = UICollectionView.CellRegistration<UICollectionViewCell, ShapeItem> { [weak self] cell, _, item in
             guard let self, let payload = store.groupContent(for: item.id) else { return }
-            cell.contentConfiguration = UIHostingConfiguration {
+            let provider = HostingContentConfigProvider<ShapeItemsCellView, (shape: ShapeKind, items: [(id: Int, content: ShapeContent)])> { payload in
                 ShapeItemsCellView(shapeKind: payload.shape, items: payload.items, onItemTap: { [weak self] tappedID in
                     self?.handleTap(on: tappedID)
                 })
             }
+            cell.contentConfiguration = provider.configuration(for: payload)
             cell.backgroundConfiguration = UIBackgroundConfiguration.clear()
         }
 

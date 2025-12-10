@@ -1,9 +1,8 @@
 import UIKit
 
 /// Maintains groups of consecutive shapes and provides helper APIs to mutate a snapshot.
-typealias SectionID = Int
-typealias ShapeSnapshot = NSDiffableDataSourceSnapshot<SectionID, ShapeItem>
-typealias ShapeDataSource = UICollectionViewDiffableDataSource<SectionID, ShapeItem>
+typealias ShapeSnapshot = NSDiffableDataSourceSnapshot<ShapeSection, ShapeItem>
+typealias ShapeDataSource = UICollectionViewDiffableDataSource<ShapeSection, ShapeItem>
 
 final class ShapeItemStore {
 
@@ -73,8 +72,9 @@ final class ShapeItemStore {
             snapshot.reconfigureItems([first])
         } else {
             groups.append([item])
-            snapshot.appendSections([item.id])
-            snapshot.appendItems([item], toSection: item.id)
+            let section = ShapeSection(id: item.id)
+            snapshot.appendSections([section])
+            snapshot.appendItems([item], toSection: section)
         }
     }
 
@@ -83,8 +83,9 @@ final class ShapeItemStore {
         var snapshot = ShapeSnapshot()
         for group in groups {
             guard let sectionItem = group.first else { continue }
-            snapshot.appendSections([sectionItem.id])
-            snapshot.appendItems([sectionItem], toSection: sectionItem.id)
+            let section = ShapeSection(id: sectionItem.id)
+            snapshot.appendSections([section])
+            snapshot.appendItems([sectionItem], toSection: section)
         }
         return snapshot
     }
