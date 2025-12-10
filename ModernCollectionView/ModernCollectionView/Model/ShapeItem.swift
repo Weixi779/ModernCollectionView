@@ -19,14 +19,26 @@ nonisolated enum ShapeKind: String, Hashable, CaseIterable, Sendable {
 struct ShapeItem: Identifiable, Sendable {
     let id: Int
     var shape: ShapeKind
-    var content: ShapeContent
+    var model: ShapeItemModel
 
     static func random(id: Int) -> ShapeItem {
         let shape = ShapeKind.allCases.randomElement() ?? .square
-        let size = CGFloat(Int.random(in: 80...150))
-        let color = ShapeColor.random().value
-        let content = ShapeContent(size: size, color: color)
-        return ShapeItem(id: id, shape: shape, content: content)
+        switch shape {
+        case .square:
+            let items = (0..<Int.random(in: 1...4)).map { _ in
+                ShapeContent(size: CGFloat(Int.random(in: 80...150)), color: ShapeColor.random().value)
+            }
+            return ShapeItem(id: id, shape: shape, model: .square(items: items))
+        case .circle:
+            let content = ShapeContent(size: CGFloat(Int.random(in: 80...150)), color: ShapeColor.random().value)
+            return ShapeItem(id: id, shape: shape, model: .circle(content: content))
+        case .triangle:
+            let content = ShapeContent(size: CGFloat(Int.random(in: 80...150)), color: ShapeColor.random().value)
+            return ShapeItem(id: id, shape: shape, model: .triangle(content: content))
+        case .diamond:
+            let content = ShapeContent(size: CGFloat(Int.random(in: 80...150)), color: ShapeColor.random().value)
+            return ShapeItem(id: id, shape: shape, model: .diamond(content: content))
+        }
     }
 
     static func orderedSeedData() -> [ShapeItem] {
@@ -36,8 +48,28 @@ struct ShapeItem: Identifiable, Sendable {
     /// Returns a copy with randomized size and color (shape preserved).
     func withRandomizedAppearance() -> ShapeItem {
         var item = self
-        item.content.size = CGFloat(Int.random(in: 80...150))
-        item.content.color = ShapeColor.random().value
+        switch item.model {
+        case .square(let items):
+            let mutatedItems = items.map { content in
+                var content = content
+                content.size = CGFloat(Int.random(in: 80...150))
+                content.color = ShapeColor.random().value
+                return content
+            }
+            item.model = .square(items: mutatedItems)
+        case .circle(var content):
+            content.size = CGFloat(Int.random(in: 80...150))
+            content.color = ShapeColor.random().value
+            item.model = .circle(content: content)
+        case .triangle(var content):
+            content.size = CGFloat(Int.random(in: 80...150))
+            content.color = ShapeColor.random().value
+            item.model = .triangle(content: content)
+        case .diamond(var content):
+            content.size = CGFloat(Int.random(in: 80...150))
+            content.color = ShapeColor.random().value
+            item.model = .diamond(content: content)
+        }
         return item
     }
 }

@@ -5,6 +5,7 @@ final class ShapeCollectionViewController: UICollectionViewController {
     private let store = ShapeItemStore(initialItems: ShapeItem.orderedSeedData())
     @ViewLoading
     private var dataSource: ShapeDataSource
+    private var configurationFactory = ShapeConfigurationFactory()
 
     init() {
         super.init(collectionViewLayout: ShapeCollectionViewController.makeCompositionalLayout(runsProvider: { [] }))
@@ -21,6 +22,7 @@ final class ShapeCollectionViewController: UICollectionViewController {
         collectionView.backgroundColor = .systemGroupedBackground
         collectionView.setCollectionViewLayout(makeCompositionalLayout(), animated: false)
         configureNavigation()
+        configurationFactory.tapDelegate = self
         configureDataSource()
         applySnapshot(animating: false)
     }
@@ -85,14 +87,8 @@ private extension ShapeCollectionViewController {
 private extension ShapeCollectionViewController {
     func configureDataSource() {
         let cellRegistration = UICollectionView.CellRegistration<UICollectionViewCell, ShapeItem> { [weak self] cell, _, item in
-            guard let self, let latest = store.item(for: item.id) else { return }
-            let shapeModel = (shape: latest.shape, content: latest.content)
-            let provider = HostingContentConfigProvider<ShapeItemsCellView, (shape: ShapeKind, content: ShapeContent)> { _ in
-                ShapeItemsCellView(shapeKind: shapeModel.shape, content: shapeModel.content, onItemTap: { [weak self] in
-                    self?.handleTap(on: item.id)
-                })
-            }
-            cell.contentConfiguration = provider.configuration(for: shapeModel)
+            guard let self else { return }
+            cell.contentConfiguration = configurationFactory.configuration(for: item)
             cell.backgroundConfiguration = UIBackgroundConfiguration.clear()
         }
 
@@ -123,17 +119,23 @@ private extension ShapeCollectionViewController {
         dataSource.apply(snapshot, animatingDifferences: true)
     }
 
-    func handleTap(on itemID: Int) {
-        guard let groupItem = store.randomizeAppearance(of: itemID) else { return }
-        var snapshot = dataSource.snapshot()
-        snapshot.reconfigureItems([groupItem])
-        dataSource.apply(snapshot, animatingDifferences: true)
-    }
-
     @objc
     func resetData() {
         store.reset(to: ShapeItem.orderedSeedData())
         applySnapshot()
+    }
+}
+
+extension ShapeCollectionViewController: ShapeTapHandling {
+    func handleTap(itemID: Int) {
+        guard let updated = store.randomizeAppearance(of: itemID) else { return }
+        var snapshot = dataSource.snapshot()
+        snapshot.reconfigureItems([updated])
+        dataSource.apply(snapshot, animatingDifferences: true)
+    }
+
+    func handleTap(itemID: Int, subIndex: Int) {
+        handleTap(itemID: itemID)
     }
 }
 
