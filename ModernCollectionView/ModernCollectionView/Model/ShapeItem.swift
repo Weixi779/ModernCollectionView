@@ -22,23 +22,38 @@ struct ShapeItem: Identifiable, Sendable {
     var size: CGFloat
     var color: UInt32
 
+    static func random(id: Int) -> ShapeItem {
+        let shape = ShapeKind.allCases.randomElement() ?? .square
+        let size = CGFloat(Int.random(in: 80...150))
+        let color = ShapeColor.random().value
+        return ShapeItem(id: id, shape: shape, size: size, color: color)
+    }
+
     static func orderedSeedData() -> [ShapeItem] {
-        [
-            ShapeItem(id: 1, shape: .square, size: 90, color: ShapeColor.square.value),
-            ShapeItem(id: 2, shape: .square, size: 90, color: ShapeColor.square.value),
-            ShapeItem(id: 3, shape: .square, size: 90, color: ShapeColor.square.value),
-            ShapeItem(id: 4, shape: .circle, size: 90, color: ShapeColor.circle.value),
-            ShapeItem(id: 5, shape: .circle, size: 90, color: ShapeColor.circle.value),
-            ShapeItem(id: 6, shape: .triangle, size: 90, color: ShapeColor.triangle.value),
-            ShapeItem(id: 7, shape: .diamond, size: 90, color: ShapeColor.diamond.value),
-            ShapeItem(id: 8, shape: .diamond, size: 90, color: ShapeColor.diamond.value),
-            ShapeItem(id: 9, shape: .circle, size: 90, color: ShapeColor.circle.value),
-            ShapeItem(id: 10, shape: .triangle, size: 90, color: ShapeColor.triangle.value)
-        ]
+        (1...10).map { ShapeItem.random(id: $0) }
+    }
+
+    /// Returns a copy with randomized size and color (shape preserved).
+    func withRandomizedAppearance() -> ShapeItem {
+        var item = self
+        item.size = CGFloat(Int.random(in: 80...150))
+        item.color = ShapeColor.random().value
+        return item
     }
 }
 
 nonisolated extension ShapeItem: Hashable {
-    static func == (lhs: ShapeItem, rhs: ShapeItem) -> Bool { lhs.id == rhs.id }
-    func hash(into hasher: inout Hasher) { hasher.combine(id) }
+    static func == (lhs: ShapeItem, rhs: ShapeItem) -> Bool {
+        lhs.id == rhs.id &&
+        lhs.shape == rhs.shape &&
+        lhs.size == rhs.size &&
+        lhs.color == rhs.color
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+        hasher.combine(shape)
+        hasher.combine(size)
+        hasher.combine(color)
+    }
 }

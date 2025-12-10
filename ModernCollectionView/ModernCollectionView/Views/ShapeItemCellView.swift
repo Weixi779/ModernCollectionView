@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ShapeItemCellView: View {
     let item: ShapeItem
+    var onTap: () -> Void = {}
 
     var body: some View {
         let displaySize = min(item.size, 120)
@@ -9,5 +10,6 @@ struct ShapeItemCellView: View {
             .foregroundColor(Color(ShapeColor(value: item.color).uiColor))
             .font(.system(size: displaySize, weight: .bold))
             .frame(width: displaySize, height: displaySize)
+            .onTapGesture(perform: onTap)
     }
 }

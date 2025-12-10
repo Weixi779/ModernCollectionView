@@ -2,8 +2,9 @@ import UIKit
 import SwiftUI
 
 final class ShapeCollectionViewController: UICollectionViewController {
-    private let store = ShapeRunStore(initialItems: ShapeItem.orderedSeedData())
-    private var dataSource: ShapeDataSource!
+    private let store = ShapeItemStore(initialItems: ShapeItem.orderedSeedData())
+    @ViewLoading
+    private var dataSource: ShapeDataSource
 
     init() {
         super.init(collectionViewLayout: ShapeCollectionViewController.makeCompositionalLayout(runsProvider: { [] }))
@@ -57,7 +58,7 @@ private extension ShapeCollectionViewController {
 
     func makeCompositionalLayout() -> UICollectionViewLayout {
         ShapeCollectionViewController.makeCompositionalLayout { [weak self] in
-            self?.store.runs ?? []
+            self?.store.groups ?? []
         }
     }
 }
@@ -84,9 +85,11 @@ private extension ShapeCollectionViewController {
 private extension ShapeCollectionViewController {
     func configureDataSource() {
         let cellRegistration = UICollectionView.CellRegistration<UICollectionViewCell, ShapeItem> { [weak self] cell, _, item in
-            guard let self, let run = store.run(for: item) else { return }
+            guard let self, let group = store.group(for: item) else { return }
             cell.contentConfiguration = UIHostingConfiguration {
-                ShapeItemsCellView(items: run)
+                ShapeItemsCellView(items: group, onItemTap: { [weak self] tapped in
+                    self?.handleTap(on: tapped)
+                })
             }
             cell.backgroundConfiguration = UIBackgroundConfiguration.clear()
         }
@@ -110,14 +113,17 @@ private extension ShapeCollectionViewController {
     }
 
     func insertItem() {
-        let shape = ShapeKind.allCases.randomElement() ?? .square
-        let newID = (store.items.map { $0.id }.max() ?? 0) + 1
-        let randomSize = CGFloat(Int.random(in: 80...150))
-        let randomColor = ShapeColor.random().value
-        let newItem = ShapeItem(id: newID, shape: shape, size: randomSize, color: randomColor)
+        let newId = store.itemCount + 1
+        let newItem = ShapeItem.random(id: newId)
 
         var snapshot = dataSource.snapshot()
         store.append(newItem, snapshot: &snapshot)
+        dataSource.apply(snapshot, animatingDifferences: true)
+    }
+
+    func handleTap(on item: ShapeItem) {
+        var snapshot = dataSource.snapshot()
+        store.randomizeAppearance(of: item, snapshot: &snapshot)
         dataSource.apply(snapshot, animatingDifferences: true)
     }
 
