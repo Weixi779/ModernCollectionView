@@ -98,27 +98,19 @@ private extension ShapeCollectionViewController {
             switch latest.model {
             case .square(let contents):
                 let cell: SquareShapeCell = collectionView.dequeueReusableCell(for: indexPath)
-                cell.configure(contents: contents) { subIndex in
-                    self.handleTap(itemID: latest.id, subIndex: subIndex)
-                }
+                cell.configure(item: latest, contents: contents, tapDelegate: self)
                 return cell
             case .circle(let content):
                 let cell: CircleShapeCell = collectionView.dequeueReusableCell(for: indexPath)
-                cell.configure(content: content) {
-                    self.handleTap(itemID: latest.id)
-                }
+                cell.configure(item: latest, content: content, tapDelegate: self)
                 return cell
             case .triangle(let content):
                 let cell: TriangleShapeCell = collectionView.dequeueReusableCell(for: indexPath)
-                cell.configure(content: content) {
-                    self.handleTap(itemID: latest.id)
-                }
+                cell.configure(item: latest, content: content, tapDelegate: self)
                 return cell
             case .diamond(let content):
                 let cell: DiamondShapeCell = collectionView.dequeueReusableCell(for: indexPath)
-                cell.configure(content: content) {
-                    self.handleTap(itemID: latest.id)
-                }
+                cell.configure(item: latest, content: content, tapDelegate: self)
                 return cell
             }
         }

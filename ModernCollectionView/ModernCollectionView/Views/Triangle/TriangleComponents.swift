@@ -26,9 +26,16 @@ private struct TriangleShape: Shape {
 }
 
 final class TriangleShapeCell: UICollectionViewCell {
-    func configure(content: ShapeContent, onTap: @escaping () -> Void) {
+    private var item: ShapeItem?
+    weak var tapDelegate: ShapeTapHandling?
+
+    func configure(item: ShapeItem, content: ShapeContent, tapDelegate: ShapeTapHandling?) {
+        self.item = item
+        self.tapDelegate = tapDelegate
         contentConfiguration = UIHostingConfiguration {
-            TriangleItemView(content: content, onTap: onTap)
+            TriangleItemView(content: content, onTap: {
+                tapDelegate?.handleTap(itemID: item.id)
+            })
                 .padding(12)
         }
         backgroundConfiguration = UIBackgroundConfiguration.clear()

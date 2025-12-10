@@ -27,9 +27,16 @@ private struct DiamondShape: Shape {
 }
 
 final class DiamondShapeCell: UICollectionViewCell {
-    func configure(content: ShapeContent, onTap: @escaping () -> Void) {
+    private var item: ShapeItem?
+    weak var tapDelegate: ShapeTapHandling?
+
+    func configure(item: ShapeItem, content: ShapeContent, tapDelegate: ShapeTapHandling?) {
+        self.item = item
+        self.tapDelegate = tapDelegate
         contentConfiguration = UIHostingConfiguration {
-            DiamondItemView(content: content, onTap: onTap)
+            DiamondItemView(content: content, onTap: {
+                tapDelegate?.handleTap(itemID: item.id)
+            })
                 .padding(12)
         }
         backgroundConfiguration = UIBackgroundConfiguration.clear()
