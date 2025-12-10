@@ -84,18 +84,18 @@ private extension ShapeCollectionViewController {
 // MARK: - DataSource & Snapshot
 private extension ShapeCollectionViewController {
     func configureDataSource() {
-        let cellRegistration = UICollectionView.CellRegistration<UICollectionViewCell, ItemID> { [weak self] cell, _, itemID in
-            guard let self, let group = store.group(for: itemID) else { return }
+        let cellRegistration = UICollectionView.CellRegistration<UICollectionViewCell, ShapeItem> { [weak self] cell, _, item in
+            guard let self, let payload = store.groupContent(for: item.id) else { return }
             cell.contentConfiguration = UIHostingConfiguration {
-                ShapeItemsCellView(items: group, onItemTap: { [weak self] tapped in
-                    self?.handleTap(on: tapped)
+                ShapeItemsCellView(shapeKind: payload.shape, items: payload.items, onItemTap: { [weak self] tappedID in
+                    self?.handleTap(on: tappedID)
                 })
             }
             cell.backgroundConfiguration = UIBackgroundConfiguration.clear()
         }
 
-        dataSource = ShapeDataSource(collectionView: collectionView) { collectionView, indexPath, itemID in
-            collectionView.dequeueConfiguredReusableCell(using: cellRegistration, for: indexPath, item: itemID)
+        dataSource = ShapeDataSource(collectionView: collectionView) { collectionView, indexPath, item in
+            collectionView.dequeueConfiguredReusableCell(using: cellRegistration, for: indexPath, item: item)
         }
     }
 
@@ -121,16 +121,11 @@ private extension ShapeCollectionViewController {
         dataSource.apply(snapshot, animatingDifferences: true)
     }
 
-    func handleTap(on item: ShapeItem) {
-        guard let headID = store.randomizeAppearance(of: item.id) else {
-            print("handleTap: no headID for item \(item.id)")
-            return
-        }
+    func handleTap(on itemID: Int) {
+        guard let groupItem = store.randomizeAppearance(of: itemID) else { return }
         var snapshot = dataSource.snapshot()
-        print("handleTap: item \(item.id) headID \(headID) before reload, items: \(snapshot.itemIdentifiers)")
-        snapshot.reloadItems([headID])
+        snapshot.reconfigureItems([groupItem])
         dataSource.apply(snapshot, animatingDifferences: true)
-        print("handleTap: applied snapshot with reload for \(headID)")
     }
 
     @objc

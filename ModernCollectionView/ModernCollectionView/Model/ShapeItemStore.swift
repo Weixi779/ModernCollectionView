@@ -2,9 +2,8 @@ import UIKit
 
 /// Maintains groups of consecutive shapes and provides helper APIs to mutate a snapshot.
 typealias SectionID = Int
-typealias ItemID = Int
-typealias ShapeSnapshot = NSDiffableDataSourceSnapshot<SectionID, ItemID>
-typealias ShapeDataSource = UICollectionViewDiffableDataSource<SectionID, ItemID>
+typealias ShapeSnapshot = NSDiffableDataSourceSnapshot<SectionID, ShapeItem>
+typealias ShapeDataSource = UICollectionViewDiffableDataSource<SectionID, ShapeItem>
 
 final class ShapeItemStore {
 
@@ -20,12 +19,18 @@ final class ShapeItemStore {
         items.count
     }
 
-    func item(for id: ItemID) -> ShapeItem? {
+    func item(for id: Int) -> ShapeItem? {
         items.first(where: { $0.id == id })
     }
 
-    func group(for id: ItemID) -> [ShapeItem]? {
+    func group(for id: Int) -> [ShapeItem]? {
         groups.first(where: { $0.first?.id == id })
+    }
+
+    func groupContent(for id: Int) -> (shape: ShapeKind, items: [(id: Int, content: ShapeContent)])? {
+        guard let group = group(for: id), let shape = group.first?.shape else { return nil }
+        let items = group.map { (id: $0.id, content: $0.content) }
+        return (shape, items)
     }
 
     func reset(to newItems: [ShapeItem]) {
@@ -38,20 +43,23 @@ final class ShapeItemStore {
         groups = Self.makeGroups(from: items)
     }
 
-    /// Randomize size and color for a given item id, keeping groups intact.
-    /// Returns the updated group head id to allow callers to reconfigure that identifier.
-    func randomizeAppearance(of id: ItemID) -> ItemID? {
-        guard let itemsIndex = items.firstIndex(where: { $0.id == id }) else { return nil }
+    private func indices(for id: Int) -> (itemIndex: Int, groupIndex: Int)? {
+        guard let itemIndex = items.firstIndex(where: { $0.id == id }) else { return nil }
         guard let groupIndex = groups.firstIndex(where: { group in group.contains(where: { $0.id == id }) }) else { return nil }
+        return (itemIndex, groupIndex)
+    }
 
-        let mutated = items[itemsIndex].withRandomizedAppearance()
+    /// Randomize size and color for a given item id, keeping groups intact.
+    /// Returns the ShapeItem representing that group in the snapshot.
+    func randomizeAppearance(of id: Int) -> ShapeItem? {
+        guard let (itemIndex, groupIndex) = indices(for: id) else { return nil }
 
-        items[itemsIndex] = mutated
+        let mutated = items[itemIndex].withRandomizedAppearance()
+
+        items[itemIndex] = mutated
         groups[groupIndex] = groups[groupIndex].map { $0.id == id ? mutated : $0 }
 
-        let headID = groups[groupIndex].first?.id
-        print("randomizeAppearance: mutated id \(id) -> size \(mutated.size), color \(mutated.color), headID \(headID ?? -1)")
-        return headID
+        return groups[groupIndex].first
     }
 
     /// Append a new item and update the provided snapshot in-place.
@@ -62,11 +70,11 @@ final class ShapeItemStore {
         if var last = groups.last, let first = last.first, first.shape == item.shape {
             last.append(item)
             groups[groups.count - 1] = last
-            snapshot.reconfigureItems([first.id])
+            snapshot.reconfigureItems([first])
         } else {
             groups.append([item])
             snapshot.appendSections([item.id])
-            snapshot.appendItems([item.id], toSection: item.id)
+            snapshot.appendItems([item], toSection: item.id)
         }
     }
 
@@ -76,7 +84,7 @@ final class ShapeItemStore {
         for group in groups {
             guard let sectionItem = group.first else { continue }
             snapshot.appendSections([sectionItem.id])
-            snapshot.appendItems([sectionItem.id], toSection: sectionItem.id)
+            snapshot.appendItems([sectionItem], toSection: sectionItem.id)
         }
         return snapshot
     }

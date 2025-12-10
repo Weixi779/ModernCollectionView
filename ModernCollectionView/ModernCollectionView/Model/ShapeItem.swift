@@ -19,14 +19,14 @@ nonisolated enum ShapeKind: String, Hashable, CaseIterable, Sendable {
 struct ShapeItem: Identifiable, Sendable {
     let id: Int
     var shape: ShapeKind
-    var size: CGFloat
-    var color: UInt32
+    var content: ShapeContent
 
     static func random(id: Int) -> ShapeItem {
         let shape = ShapeKind.allCases.randomElement() ?? .square
         let size = CGFloat(Int.random(in: 80...150))
         let color = ShapeColor.random().value
-        return ShapeItem(id: id, shape: shape, size: size, color: color)
+        let content = ShapeContent(size: size, color: color)
+        return ShapeItem(id: id, shape: shape, content: content)
     }
 
     static func orderedSeedData() -> [ShapeItem] {
@@ -36,8 +36,8 @@ struct ShapeItem: Identifiable, Sendable {
     /// Returns a copy with randomized size and color (shape preserved).
     func withRandomizedAppearance() -> ShapeItem {
         var item = self
-        item.size = CGFloat(Int.random(in: 80...150))
-        item.color = ShapeColor.random().value
+        item.content.size = CGFloat(Int.random(in: 80...150))
+        item.content.color = ShapeColor.random().value
         return item
     }
 }

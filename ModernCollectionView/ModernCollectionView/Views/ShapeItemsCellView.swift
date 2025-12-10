@@ -1,14 +1,15 @@
 import SwiftUI
 
 struct ShapeItemsCellView: View {
-    let items: [ShapeItem]
-    var onItemTap: ((ShapeItem) -> Void)?
+    let shapeKind: ShapeKind
+    let items: [(id: Int, content: ShapeContent)]
+    var onItemTap: ((Int) -> Void)?
 
     var body: some View {
         WrapLayout(itemSpacing: 12, lineSpacing: 12) {
-            ForEach(items) { item in
-                ShapeItemCellView(item: item) {
-                    onItemTap?(item)
+            ForEach(items, id: \.id) { element in
+                ShapeItemCellView(shapeKind: shapeKind, content: element.content) {
+                    onItemTap?(element.id)
                 }
             }
         }
