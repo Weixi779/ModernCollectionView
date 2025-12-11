@@ -6,7 +6,7 @@ struct SquareElement: Hashable {
     var color: UInt32
 }
 
-struct SquareContent: Hashable {
+struct SquareContent: Hashable, ShapeContentRandomizable {
     var items: [SquareElement]
 
     static func random() -> SquareContent {
@@ -21,22 +21,15 @@ struct SquareContent: Hashable {
     }
 
     func randomized() -> SquareContent {
-        var copy = self
-        copy.items = items.map { element in
-            var element = element
-            element.size = CGFloat(Int.random(in: 80...150))
-            element.color = ShapeColor.random().value
-            return element
-        }
-        return copy
+        SquareContent.random()
     }
 }
 
 struct SquareRenderItem: ShapeRenderable {
+    let id: Int
     var content: SquareContent
-    var id: Int
     var kind: ShapeKind { .square }
 
-    static func random(id: Int) -> Self { .init(content: .random(), id: id) }
-    func randomized() -> Self { .init(content: content.randomized(), id: id) }
+    static func random(id: Int) -> Self { .init(id: id, content: SquareContent.random()) }
+    func randomized() -> Self { .init(id: id, content: content.randomized()) }
 }

@@ -6,7 +6,7 @@ enum DiamondOrientation: String, Hashable, CaseIterable {
     case horizontal
 }
 
-struct DiamondContent: Hashable {
+struct DiamondContent: Hashable, ShapeContentRandomizable {
     var size: CGFloat
     var color: UInt32
     var orientation: DiamondOrientation
@@ -20,19 +20,15 @@ struct DiamondContent: Hashable {
     }
 
     func randomized() -> DiamondContent {
-        DiamondContent(
-            size: CGFloat(Int.random(in: 80...150)),
-            color: ShapeColor.random().value,
-            orientation: DiamondOrientation.allCases.randomElement() ?? .vertical
-        )
+        DiamondContent.random()
     }
 }
 
 struct DiamondRenderItem: ShapeRenderable {
+    let id: Int
     var content: DiamondContent
-    var id: Int
     var kind: ShapeKind { .diamond }
 
-    static func random(id: Int) -> Self { .init(content: .random(), id: id) }
-    func randomized() -> Self { .init(content: content.randomized(), id: id) }
+    static func random(id: Int) -> Self { .init(id: id, content: DiamondContent.random()) }
+    func randomized() -> Self { .init(id: id, content: content.randomized()) }
 }

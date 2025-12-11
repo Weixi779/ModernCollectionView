@@ -1,7 +1,7 @@
 import Foundation
 import UIKit
 
-struct CircleContent: Hashable {
+struct CircleContent: Hashable, ShapeContentRandomizable {
     var size: CGFloat
     var colors: [UInt32] // gradient stops
 
@@ -14,18 +14,15 @@ struct CircleContent: Hashable {
     }
 
     func randomized() -> CircleContent {
-        CircleContent(
-            size: CGFloat(Int.random(in: 80...150)),
-            colors: colors.map { _ in ShapeColor.random().value }
-        )
+        CircleContent.random()
     }
 }
 
 struct CircleRenderItem: ShapeRenderable {
+    let id: Int
     var content: CircleContent
-    var id: Int
     var kind: ShapeKind { .circle }
 
-    static func random(id: Int) -> Self { .init(content: .random(), id: id) }
-    func randomized() -> Self { .init(content: content.randomized(), id: id) }
+    static func random(id: Int) -> Self { .init(id: id, content: CircleContent.random()) }
+    func randomized() -> Self { .init(id: id, content: content.randomized()) }
 }
