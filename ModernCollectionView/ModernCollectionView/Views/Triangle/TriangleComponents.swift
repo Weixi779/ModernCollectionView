@@ -2,7 +2,7 @@ import UIKit
 import SwiftUI
 
 struct TriangleItemView: View {
-    let content: ShapeContent
+    let content: TriangleContent
     var onTap: () -> Void = {}
 
     var body: some View {
@@ -10,6 +10,7 @@ struct TriangleItemView: View {
         TriangleShape()
             .fill(Color(ShapeColor(value: content.color).uiColor))
             .frame(width: displaySize, height: displaySize)
+            .rotationEffect(.degrees(content.rotation))
             .onTapGesture(perform: onTap)
     }
 }
@@ -29,7 +30,7 @@ final class TriangleShapeCell: UICollectionViewCell {
     private var item: ShapeItem?
     weak var tapDelegate: ShapeTapHandling?
 
-    func configure(item: ShapeItem, content: ShapeContent, tapDelegate: ShapeTapHandling?) {
+    func configure(item: ShapeItem, content: TriangleContent, tapDelegate: ShapeTapHandling?) {
         self.item = item
         self.tapDelegate = tapDelegate
         contentConfiguration = UIHostingConfiguration {

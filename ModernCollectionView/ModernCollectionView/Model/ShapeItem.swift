@@ -26,17 +26,26 @@ struct ShapeItem: Identifiable, Sendable {
         switch shape {
         case .square:
             let items = (0..<Int.random(in: 1...4)).map { _ in
-                ShapeContent(size: CGFloat(Int.random(in: 80...150)), color: ShapeColor.random().value)
+                SquareElement(size: CGFloat(Int.random(in: 80...150)), color: ShapeColor.random().value)
             }
-            return ShapeItem(id: id, shape: shape, model: .square(items: items))
+            return ShapeItem(id: id, shape: shape, model: .square(content: SquareContent(items: items)))
         case .circle:
-            let content = ShapeContent(size: CGFloat(Int.random(in: 80...150)), color: ShapeColor.random().value)
+            let colors = (0..<2).map { _ in ShapeColor.random().value }
+            let content = CircleContent(size: CGFloat(Int.random(in: 80...150)), colors: colors)
             return ShapeItem(id: id, shape: shape, model: .circle(content: content))
         case .triangle:
-            let content = ShapeContent(size: CGFloat(Int.random(in: 80...150)), color: ShapeColor.random().value)
+            let content = TriangleContent(
+                size: CGFloat(Int.random(in: 80...150)),
+                color: ShapeColor.random().value,
+                rotation: Double.random(in: 0...180)
+            )
             return ShapeItem(id: id, shape: shape, model: .triangle(content: content))
         case .diamond:
-            let content = ShapeContent(size: CGFloat(Int.random(in: 80...150)), color: ShapeColor.random().value)
+            let content = DiamondContent(
+                size: CGFloat(Int.random(in: 80...150)),
+                color: ShapeColor.random().value,
+                orientation: DiamondOrientation.allCases.randomElement() ?? .vertical
+            )
             return ShapeItem(id: id, shape: shape, model: .diamond(content: content))
         }
     }
@@ -49,25 +58,28 @@ struct ShapeItem: Identifiable, Sendable {
     func withRandomizedAppearance() -> ShapeItem {
         var item = self
         switch item.model {
-        case .square(let items):
-            let mutatedItems = items.map { content in
-                var content = content
-                content.size = CGFloat(Int.random(in: 80...150))
-                content.color = ShapeColor.random().value
-                return content
+        case .square(var content):
+            let mutatedItems = content.items.map { element in
+                var element = element
+                element.size = CGFloat(Int.random(in: 80...150))
+                element.color = ShapeColor.random().value
+                return element
             }
-            item.model = .square(items: mutatedItems)
+            content.items = mutatedItems
+            item.model = .square(content: content)
         case .circle(var content):
             content.size = CGFloat(Int.random(in: 80...150))
-            content.color = ShapeColor.random().value
+            content.colors = content.colors.map { _ in ShapeColor.random().value }
             item.model = .circle(content: content)
         case .triangle(var content):
             content.size = CGFloat(Int.random(in: 80...150))
             content.color = ShapeColor.random().value
+            content.rotation = Double.random(in: 0...180)
             item.model = .triangle(content: content)
         case .diamond(var content):
             content.size = CGFloat(Int.random(in: 80...150))
             content.color = ShapeColor.random().value
+            content.orientation = DiamondOrientation.allCases.randomElement() ?? .vertical
             item.model = .diamond(content: content)
         }
         return item

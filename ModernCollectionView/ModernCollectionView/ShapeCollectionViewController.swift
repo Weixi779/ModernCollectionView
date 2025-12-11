@@ -96,9 +96,9 @@ private extension ShapeCollectionViewController {
             guard let self, let latest = store.item(for: item.id) else { return UICollectionViewCell() }
 
             switch latest.model {
-            case .square(let contents):
+            case .square(let content):
                 let cell: SquareShapeCell = collectionView.dequeueReusableCell(for: indexPath)
-                cell.configure(item: latest, contents: contents, tapDelegate: self)
+                cell.configure(item: latest, content: content, tapDelegate: self)
                 return cell
             case .circle(let content):
                 let cell: CircleShapeCell = collectionView.dequeueReusableCell(for: indexPath)
