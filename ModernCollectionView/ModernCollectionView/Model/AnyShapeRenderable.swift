@@ -36,7 +36,7 @@ struct AnyShapeRenderable: ShapeConfigProviding {
 
 }
 
-nonisolated extension AnyShapeRenderable: Hashable {
+extension AnyShapeRenderable: Hashable {
     static func == (lhs: AnyShapeRenderable, rhs: AnyShapeRenderable) -> Bool { lhs.id == rhs.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
