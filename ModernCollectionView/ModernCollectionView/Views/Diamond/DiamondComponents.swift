@@ -29,15 +29,15 @@ private struct DiamondShape: Shape {
 }
 
 final class DiamondShapeCell: UICollectionViewCell {
-    private var item: ShapeRenderItem?
+    private var renderItem: DiamondRenderItem?
     weak var tapDelegate: ShapeTapHandling?
 
-    func configure(item: ShapeRenderItem, content: DiamondRenderItem, tapDelegate: ShapeTapHandling?) {
-        self.item = item
+    func configure(renderItem: DiamondRenderItem, tapDelegate: ShapeTapHandling?) {
+        self.renderItem = renderItem
         self.tapDelegate = tapDelegate
         contentConfiguration = UIHostingConfiguration {
-            DiamondItemView(content: content, onTap: {
-                tapDelegate?.handleTap(itemID: item.id)
+            DiamondItemView(content: renderItem, onTap: {
+                tapDelegate?.handleTap(itemID: renderItem.id)
             })
                 .padding(12)
         }

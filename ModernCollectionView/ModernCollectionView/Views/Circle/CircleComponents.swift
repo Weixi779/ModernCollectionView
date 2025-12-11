@@ -20,15 +20,15 @@ struct CircleItemView: View {
 }
 
 final class CircleShapeCell: UICollectionViewCell {
-    private var item: ShapeRenderItem?
+    private var renderItem: CircleRenderItem?
     weak var tapDelegate: ShapeTapHandling?
 
-    func configure(item: ShapeRenderItem, content: CircleRenderItem, tapDelegate: ShapeTapHandling?) {
-        self.item = item
+    func configure(renderItem: CircleRenderItem, tapDelegate: ShapeTapHandling?) {
+        self.renderItem = renderItem
         self.tapDelegate = tapDelegate
         contentConfiguration = UIHostingConfiguration {
-            CircleItemView(content: content) {
-                tapDelegate?.handleTap(itemID: item.id)
+            CircleItemView(content: renderItem) {
+                tapDelegate?.handleTap(itemID: renderItem.id)
             }
             .padding(12)
         }

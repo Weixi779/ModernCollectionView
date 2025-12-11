@@ -27,15 +27,15 @@ private struct TriangleShape: Shape {
 }
 
 final class TriangleShapeCell: UICollectionViewCell {
-    private var item: ShapeRenderItem?
+    private var renderItem: TriangleRenderItem?
     weak var tapDelegate: ShapeTapHandling?
 
-    func configure(item: ShapeRenderItem, content: TriangleRenderItem, tapDelegate: ShapeTapHandling?) {
-        self.item = item
+    func configure(renderItem: TriangleRenderItem, tapDelegate: ShapeTapHandling?) {
+        self.renderItem = renderItem
         self.tapDelegate = tapDelegate
         contentConfiguration = UIHostingConfiguration {
-            TriangleItemView(content: content, onTap: {
-                tapDelegate?.handleTap(itemID: item.id)
+            TriangleItemView(content: renderItem, onTap: {
+                tapDelegate?.handleTap(itemID: renderItem.id)
             })
                 .padding(12)
         }

@@ -72,17 +72,17 @@ struct WrapLayout: Layout {
 
 /// Square cell dedicated to hosting wrapped square items.
 final class SquareShapeCell: UICollectionViewCell {
-    private var item: ShapeRenderItem?
+    private var renderItem: SquareRenderItem?
     weak var tapDelegate: ShapeTapHandling?
 
-    func configure(item: ShapeRenderItem, content: SquareRenderItem, tapDelegate: ShapeTapHandling?) {
-        self.item = item
+    func configure(renderItem: SquareRenderItem, tapDelegate: ShapeTapHandling?) {
+        self.renderItem = renderItem
         self.tapDelegate = tapDelegate
         contentConfiguration = UIHostingConfiguration {
             WrapLayout(itemSpacing: 12, lineSpacing: 12) {
-                ForEach(Array(content.content.items.enumerated()), id: \.offset) { element in
+                ForEach(Array(renderItem.content.items.enumerated()), id: \.offset) { element in
                     SquareItemView(content: element.element) {
-                        tapDelegate?.handleTap(itemID: item.id, subIndex: element.offset)
+                        tapDelegate?.handleTap(itemID: renderItem.id, subIndex: element.offset)
                     }
                 }
             }
