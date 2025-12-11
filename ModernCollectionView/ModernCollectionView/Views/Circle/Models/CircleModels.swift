@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import SwiftUI
 
 struct CircleContent: Hashable, ShapeContentRandomizable {
     var size: CGFloat
@@ -25,4 +26,13 @@ struct CircleRenderItem: ShapeRenderable {
 
     static func random(id: Int) -> Self { .init(id: id, content: CircleContent.random()) }
     func randomized() -> Self { .init(id: id, content: content.randomized()) }
+
+    func makeContentConfiguration(tapDelegate: ShapeTapHandling?) -> ShapeConfiguration {
+        UIHostingConfiguration {
+            CircleItemView(content: self) {
+                tapDelegate?.handleTap(itemID: id)
+            }
+            .padding(12)
+        }
+    }
 }

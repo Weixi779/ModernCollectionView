@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import SwiftUI
 
 enum DiamondOrientation: String, Hashable, CaseIterable {
     case vertical
@@ -31,4 +32,13 @@ struct DiamondRenderItem: ShapeRenderable {
 
     static func random(id: Int) -> Self { .init(id: id, content: DiamondContent.random()) }
     func randomized() -> Self { .init(id: id, content: content.randomized()) }
+
+    func makeContentConfiguration(tapDelegate: ShapeTapHandling?) -> ShapeConfiguration {
+        UIHostingConfiguration {
+            DiamondItemView(content: self, onTap: {
+                tapDelegate?.handleTap(itemID: id)
+            })
+                .padding(12)
+        }
+    }
 }

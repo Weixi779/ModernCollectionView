@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import SwiftUI
 
 struct SquareElement: Hashable {
     var size: CGFloat
@@ -32,4 +33,18 @@ struct SquareRenderItem: ShapeRenderable {
 
     static func random(id: Int) -> Self { .init(id: id, content: SquareContent.random()) }
     func randomized() -> Self { .init(id: id, content: content.randomized()) }
+
+    func makeContentConfiguration(tapDelegate: ShapeTapHandling?) -> ShapeConfiguration {
+        UIHostingConfiguration {
+            WrapLayout(itemSpacing: 12, lineSpacing: 12) {
+                ForEach(Array(content.items.enumerated()), id: \.offset) { element in
+                    SquareItemView(content: element.element) {
+                        tapDelegate?.handleTap(itemID: id, subIndex: element.offset)
+                    }
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 12)
+        }
+    }
 }

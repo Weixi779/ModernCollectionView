@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import SwiftUI
 
 struct TriangleContent: Hashable, ShapeContentRandomizable {
     var size: CGFloat
@@ -26,4 +27,13 @@ struct TriangleRenderItem: ShapeRenderable {
 
     static func random(id: Int) -> Self { .init(id: id, content: TriangleContent.random()) }
     func randomized() -> Self { .init(id: id, content: content.randomized()) }
+
+    func makeContentConfiguration(tapDelegate: ShapeTapHandling?) -> ShapeConfiguration {
+        UIHostingConfiguration {
+            TriangleItemView(content: self, onTap: {
+                tapDelegate?.handleTap(itemID: id)
+            })
+                .padding(12)
+        }
+    }
 }
