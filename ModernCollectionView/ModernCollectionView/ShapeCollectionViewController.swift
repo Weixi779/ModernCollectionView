@@ -2,7 +2,7 @@ import UIKit
 import SwiftUI
 
 final class ShapeCollectionViewController: UICollectionViewController {
-    private let store = ShapeItemStore(initialItems: ShapeItem.orderedSeedData())
+    private let store = ShapeItemStore(initialItems: ShapeRenderItem.orderedSeedData())
     @ViewLoading
     private var dataSource: ShapeDataSource
 
@@ -29,7 +29,7 @@ final class ShapeCollectionViewController: UICollectionViewController {
 
 // MARK: - Layout
 private extension ShapeCollectionViewController {
-    static func makeCompositionalLayout(runsProvider: @escaping () -> [[ShapeItem]]) -> UICollectionViewCompositionalLayout {
+    static func makeCompositionalLayout(runsProvider: @escaping () -> [[ShapeRenderItem]]) -> UICollectionViewCompositionalLayout {
         UICollectionViewCompositionalLayout { sectionIndex, environment in
             let runs = runsProvider()
             guard sectionIndex < runs.count else { return nil }
@@ -95,22 +95,22 @@ private extension ShapeCollectionViewController {
         dataSource = ShapeDataSource(collectionView: collectionView) { [weak self] collectionView, indexPath, item in
             guard let self, let latest = store.item(for: item.id) else { return UICollectionViewCell() }
 
-            switch latest.model {
-            case .square(let content):
+            switch latest {
+            case .square(let model):
                 let cell: SquareShapeCell = collectionView.dequeueReusableCell(for: indexPath)
-                cell.configure(item: latest, content: content, tapDelegate: self)
+                cell.configure(item: latest, content: model, tapDelegate: self)
                 return cell
-            case .circle(let content):
+            case .circle(let model):
                 let cell: CircleShapeCell = collectionView.dequeueReusableCell(for: indexPath)
-                cell.configure(item: latest, content: content, tapDelegate: self)
+                cell.configure(item: latest, content: model, tapDelegate: self)
                 return cell
-            case .triangle(let content):
+            case .triangle(let model):
                 let cell: TriangleShapeCell = collectionView.dequeueReusableCell(for: indexPath)
-                cell.configure(item: latest, content: content, tapDelegate: self)
+                cell.configure(item: latest, content: model, tapDelegate: self)
                 return cell
-            case .diamond(let content):
+            case .diamond(let model):
                 let cell: DiamondShapeCell = collectionView.dequeueReusableCell(for: indexPath)
-                cell.configure(item: latest, content: content, tapDelegate: self)
+                cell.configure(item: latest, content: model, tapDelegate: self)
                 return cell
             }
         }
@@ -131,7 +131,7 @@ private extension ShapeCollectionViewController {
 
     func insertItem() {
         let newId = store.itemCount + 1
-        let newItem = ShapeItem.random(id: newId)
+        let newItem = ShapeRenderItem.random(id: newId)
 
         var snapshot = dataSource.snapshot()
         store.append(newItem, snapshot: &snapshot)
@@ -140,7 +140,7 @@ private extension ShapeCollectionViewController {
 
     @objc
     func resetData() {
-        store.reset(to: ShapeItem.orderedSeedData())
+        store.reset(to: ShapeRenderItem.orderedSeedData())
         applySnapshot()
     }
 }

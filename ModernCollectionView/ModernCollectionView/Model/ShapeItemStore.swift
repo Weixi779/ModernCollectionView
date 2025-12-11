@@ -1,14 +1,14 @@
 import UIKit
 
 /// Maintains groups of consecutive shapes and provides helper APIs to mutate a snapshot.
-typealias ShapeSnapshot = NSDiffableDataSourceSnapshot<ShapeSection, ShapeItem>
-typealias ShapeDataSource = UICollectionViewDiffableDataSource<ShapeSection, ShapeItem>
+typealias ShapeSnapshot = NSDiffableDataSourceSnapshot<ShapeSection, ShapeRenderItem>
+typealias ShapeDataSource = UICollectionViewDiffableDataSource<ShapeSection, ShapeRenderItem>
 
 final class ShapeItemStore {
 
-    private(set) var items: [ShapeItem]
+    private(set) var items: [ShapeRenderItem]
 
-    init(initialItems: [ShapeItem]) {
+    init(initialItems: [ShapeRenderItem]) {
         self.items = initialItems
     }
     
@@ -16,11 +16,11 @@ final class ShapeItemStore {
         items.count
     }
 
-    func item(for id: Int) -> ShapeItem? {
+    func item(for id: Int) -> ShapeRenderItem? {
         items.first(where: { $0.id == id })
     }
 
-    func reset(to newItems: [ShapeItem]) {
+    func reset(to newItems: [ShapeRenderItem]) {
         items = newItems
     }
 
@@ -34,11 +34,11 @@ final class ShapeItemStore {
     }
 
     /// Randomize size and color for a given item id, keeping groups intact.
-    /// Returns the ShapeItem representing that group in the snapshot.
-    func randomizeAppearance(of id: Int) -> ShapeItem? {
+    /// Returns the ShapeRenderItem representing that group in the snapshot.
+    func randomizeAppearance(of id: Int) -> ShapeRenderItem? {
         guard let (itemIndex, groupIndex) = indices(for: id) else { return nil }
 
-        let mutated = items[itemIndex].withRandomizedAppearance()
+        let mutated = items[itemIndex].randomized()
 
         items[itemIndex] = mutated
 
@@ -48,7 +48,7 @@ final class ShapeItemStore {
     /// Append a new item and update the provided snapshot in-place.
     /// If the new item matches the last group's shape, reconfigure that section item.
     /// Otherwise, append a new section and item.
-    func append(_ item: ShapeItem, snapshot: inout ShapeSnapshot) {
+    func append(_ item: ShapeRenderItem, snapshot: inout ShapeSnapshot) {
         items.append(item)
         let section = ShapeSection(id: item.id)
         snapshot.appendSections([section])

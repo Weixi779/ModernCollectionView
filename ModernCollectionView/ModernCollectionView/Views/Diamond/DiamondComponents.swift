@@ -2,14 +2,14 @@ import UIKit
 import SwiftUI
 
 struct DiamondItemView: View {
-    let content: DiamondContent
+    let content: DiamondRenderItem
     var onTap: () -> Void = {}
 
     var body: some View {
-        let displaySize = min(content.size, 120)
-        let rotation: Angle = content.orientation == .horizontal ? .degrees(45) : .degrees(0)
+        let displaySize = min(content.content.size, 120)
+        let rotation: Angle = content.content.orientation == .horizontal ? .degrees(45) : .degrees(0)
         DiamondShape()
-            .fill(Color(ShapeColor(value: content.color).uiColor))
+            .fill(Color(ShapeColor(value: content.content.color).uiColor))
             .frame(width: displaySize, height: displaySize)
             .rotationEffect(rotation)
             .onTapGesture(perform: onTap)
@@ -29,10 +29,10 @@ private struct DiamondShape: Shape {
 }
 
 final class DiamondShapeCell: UICollectionViewCell {
-    private var item: ShapeItem?
+    private var item: ShapeRenderItem?
     weak var tapDelegate: ShapeTapHandling?
 
-    func configure(item: ShapeItem, content: DiamondContent, tapDelegate: ShapeTapHandling?) {
+    func configure(item: ShapeRenderItem, content: DiamondRenderItem, tapDelegate: ShapeTapHandling?) {
         self.item = item
         self.tapDelegate = tapDelegate
         contentConfiguration = UIHostingConfiguration {

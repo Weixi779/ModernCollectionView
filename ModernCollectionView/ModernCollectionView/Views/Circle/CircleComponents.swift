@@ -1,13 +1,14 @@
 import UIKit
 import SwiftUI
+import Foundation
 
 struct CircleItemView: View {
-    let content: CircleContent
+    let content: CircleRenderItem
     var onTap: () -> Void = {}
 
     var body: some View {
-        let displaySize = min(content.size, 120)
-        let colors = content.colors.map { Color(ShapeColor(value: $0).uiColor) }
+        let displaySize = min(content.content.size, 120)
+        let colors = content.content.colors.map { Color(ShapeColor(value: $0).uiColor) }
         Circle()
             .fill(LinearGradient(
                 colors: colors.isEmpty ? [Color.gray] : colors,
@@ -19,10 +20,10 @@ struct CircleItemView: View {
 }
 
 final class CircleShapeCell: UICollectionViewCell {
-    private var item: ShapeItem?
+    private var item: ShapeRenderItem?
     weak var tapDelegate: ShapeTapHandling?
 
-    func configure(item: ShapeItem, content: CircleContent, tapDelegate: ShapeTapHandling?) {
+    func configure(item: ShapeRenderItem, content: CircleRenderItem, tapDelegate: ShapeTapHandling?) {
         self.item = item
         self.tapDelegate = tapDelegate
         contentConfiguration = UIHostingConfiguration {

@@ -16,29 +16,9 @@ nonisolated enum ShapeKind: String, Hashable, CaseIterable, Sendable {
     }
 }
 
-struct ShapeItem: Identifiable, Sendable {
-    let id: Int
-    var shape: ShapeKind
-    var model: ShapeItemModel
-
-    static func random(id: Int) -> ShapeItem {
-        let shape = ShapeKind.allCases.randomElement() ?? .square
-        return ShapeItem(id: id, shape: shape, model: ShapeItemModel.random(for: shape))
+// Helper for seed data.
+extension ShapeRenderItem {
+    static func orderedSeedData() -> [ShapeRenderItem] {
+        (1...10).map { ShapeRenderItem.random(id: $0) }
     }
-
-    static func orderedSeedData() -> [ShapeItem] {
-        (1...10).map { ShapeItem.random(id: $0) }
-    }
-
-    /// Returns a copy with randomized size and color (shape preserved).
-    func withRandomizedAppearance() -> ShapeItem {
-        var item = self
-        item.model = item.model.randomized()
-        return item
-    }
-}
-
-nonisolated extension ShapeItem: Hashable {
-    static func == (lhs: ShapeItem, rhs: ShapeItem) -> Bool { lhs.id == rhs.id }
-    func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
