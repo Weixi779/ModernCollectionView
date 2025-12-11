@@ -1,8 +1,5 @@
-import UIKit
 import SwiftUI
-import Foundation
 
-// Square-specific SwiftUI view and layout helpers.
 struct SquareItemView: View {
     let content: SquareElement
     var onTap: () -> Void = {}
@@ -67,28 +64,5 @@ struct WrapLayout: Layout {
             currentX += size.width + itemSpacing
             lineHeight = max(lineHeight, size.height)
         }
-    }
-}
-
-/// Square cell dedicated to hosting wrapped square items.
-final class SquareShapeCell: UICollectionViewCell {
-    private var renderItem: SquareRenderItem?
-    weak var tapDelegate: ShapeTapHandling?
-
-    func configure(renderItem: SquareRenderItem, tapDelegate: ShapeTapHandling?) {
-        self.renderItem = renderItem
-        self.tapDelegate = tapDelegate
-        contentConfiguration = UIHostingConfiguration {
-            WrapLayout(itemSpacing: 12, lineSpacing: 12) {
-                ForEach(Array(renderItem.content.items.enumerated()), id: \.offset) { element in
-                    SquareItemView(content: element.element) {
-                        tapDelegate?.handleTap(itemID: renderItem.id, subIndex: element.offset)
-                    }
-                }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 12)
-        }
-        backgroundConfiguration = UIBackgroundConfiguration.clear()
     }
 }

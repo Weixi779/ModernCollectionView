@@ -1,4 +1,3 @@
-import UIKit
 import SwiftUI
 
 struct DiamondItemView: View {
@@ -25,22 +24,5 @@ private struct DiamondShape: Shape {
         path.addLine(to: CGPoint(x: rect.minX, y: rect.midY))
         path.closeSubpath()
         return path
-    }
-}
-
-final class DiamondShapeCell: UICollectionViewCell {
-    private var renderItem: DiamondRenderItem?
-    weak var tapDelegate: ShapeTapHandling?
-
-    func configure(renderItem: DiamondRenderItem, tapDelegate: ShapeTapHandling?) {
-        self.renderItem = renderItem
-        self.tapDelegate = tapDelegate
-        contentConfiguration = UIHostingConfiguration {
-            DiamondItemView(content: renderItem, onTap: {
-                tapDelegate?.handleTap(itemID: renderItem.id)
-            })
-                .padding(12)
-        }
-        backgroundConfiguration = UIBackgroundConfiguration.clear()
     }
 }
