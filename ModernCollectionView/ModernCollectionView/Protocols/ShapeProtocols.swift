@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// Common identity for shape render items (can be used without associated types).
 protocol ShapeIdentifiable: Hashable {
@@ -22,4 +23,11 @@ protocol ShapeRenderRandomizable {
 protocol ShapeRenderable: ShapeIdentifiable, ShapeRenderRandomizable {
     associatedtype Content: ShapeContentRandomizable & Hashable
     var content: Content { get }
+}
+
+/// Common behavior for dequeuing cells for a render item.
+protocol ShapeCellRegistering {
+    func dequeueCell(in collectionView: UICollectionView,
+                     indexPath: IndexPath,
+                     tapDelegate: ShapeTapHandling?) -> UICollectionViewCell
 }

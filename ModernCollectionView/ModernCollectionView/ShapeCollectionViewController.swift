@@ -91,28 +91,34 @@ private extension ShapeCollectionViewController {
         collectionView.register(DiamondShapeCell.self)
     }
 
+    func dequeueCell(in collectionView: UICollectionView,
+                     indexPath: IndexPath,
+                     renderItem: ShapeRenderItem,
+                     tapDelegate: ShapeTapHandling?) -> UICollectionViewCell {
+        switch renderItem {
+        case .square(let model):
+            let cell: SquareShapeCell = collectionView.dequeueReusableCell(for: indexPath)
+            cell.configure(renderItem: model, tapDelegate: tapDelegate)
+            return cell
+        case .circle(let model):
+            let cell: CircleShapeCell = collectionView.dequeueReusableCell(for: indexPath)
+            cell.configure(renderItem: model, tapDelegate: tapDelegate)
+            return cell
+        case .triangle(let model):
+            let cell: TriangleShapeCell = collectionView.dequeueReusableCell(for: indexPath)
+            cell.configure(renderItem: model, tapDelegate: tapDelegate)
+            return cell
+        case .diamond(let model):
+            let cell: DiamondShapeCell = collectionView.dequeueReusableCell(for: indexPath)
+            cell.configure(renderItem: model, tapDelegate: tapDelegate)
+            return cell
+        }
+    }
+
     func configureDataSource() {
         dataSource = ShapeDataSource(collectionView: collectionView) { [weak self] collectionView, indexPath, item in
             guard let self, let latest = store.item(for: item.id) else { return UICollectionViewCell() }
-
-            switch latest {
-            case .square(let model):
-                let cell: SquareShapeCell = collectionView.dequeueReusableCell(for: indexPath)
-                cell.configure(renderItem: model, tapDelegate: self)
-                return cell
-            case .circle(let model):
-                let cell: CircleShapeCell = collectionView.dequeueReusableCell(for: indexPath)
-                cell.configure(renderItem: model, tapDelegate: self)
-                return cell
-            case .triangle(let model):
-                let cell: TriangleShapeCell = collectionView.dequeueReusableCell(for: indexPath)
-                cell.configure(renderItem: model, tapDelegate: self)
-                return cell
-            case .diamond(let model):
-                let cell: DiamondShapeCell = collectionView.dequeueReusableCell(for: indexPath)
-                cell.configure(renderItem: model, tapDelegate: self)
-                return cell
-            }
+            return latest.dequeueCell(in: collectionView, indexPath: indexPath, tapDelegate: self)
         }
     }
 
