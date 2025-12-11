@@ -29,4 +29,18 @@ extension ShapeRenderItem: ShapeConfigProviding {
             return model.makeContentConfiguration(tapDelegate: tapDelegate)
         }
     }
+
+    /// Erase concrete render items to a type-erased wrapper.
+    func eraseToAny() -> AnyShapeRenderable {
+        switch self {
+        case .square(let model):
+            return AnyShapeRenderable(model)
+        case .circle(let model):
+            return AnyShapeRenderable(model)
+        case .triangle(let model):
+            return AnyShapeRenderable(model)
+        case .diamond(let model):
+            return AnyShapeRenderable(model)
+        }
+    }
 }

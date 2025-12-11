@@ -2,7 +2,7 @@ import UIKit
 import SwiftUI
 
 final class ShapeCollectionViewController: UICollectionViewController {
-    private let store = ShapeItemStore(initialItems: ShapeRenderItem.orderedSeedData())
+    private let store = ShapeItemStore(initialItems: ShapeRenderItem.orderedSeedData().map { $0.eraseToAny() })
     @ViewLoading
     private var dataSource: ShapeDataSource
 
@@ -29,7 +29,7 @@ final class ShapeCollectionViewController: UICollectionViewController {
 
 // MARK: - Layout
 private extension ShapeCollectionViewController {
-    static func makeCompositionalLayout(runsProvider: @escaping () -> [[ShapeRenderItem]]) -> UICollectionViewCompositionalLayout {
+    static func makeCompositionalLayout(runsProvider: @escaping () -> [[AnyShapeRenderable]]) -> UICollectionViewCompositionalLayout {
         UICollectionViewCompositionalLayout { sectionIndex, environment in
             let runs = runsProvider()
             guard sectionIndex < runs.count else { return nil }
@@ -113,7 +113,7 @@ private extension ShapeCollectionViewController {
 
     func insertItem() {
         let newId = store.itemCount + 1
-        let newItem = ShapeRenderItem.random(id: newId)
+        let newItem = ShapeRenderItem.random(id: newId).eraseToAny()
 
         var snapshot = dataSource.snapshot()
         store.append(newItem, snapshot: &snapshot)
@@ -122,7 +122,7 @@ private extension ShapeCollectionViewController {
 
     @objc
     func resetData() {
-        store.reset(to: ShapeRenderItem.orderedSeedData())
+        store.reset(to: ShapeRenderItem.orderedSeedData().map { $0.eraseToAny() })
         applySnapshot()
     }
 }

@@ -2,7 +2,7 @@ import UIKit
 
 /// Type-erased wrapper over any `ShapeRenderable`.
 /// Mirrors Combine's AnyPublisher style: forward behaviors via closures, hide generics/associated types.
-struct AnyShapeRenderable: ShapeConfigProviding, Hashable {
+struct AnyShapeRenderable: ShapeConfigProviding {
     private let _id: () -> Int
     private let _kind: () -> ShapeKind
     private let _randomized: () -> AnyShapeRenderable
@@ -34,7 +34,9 @@ struct AnyShapeRenderable: ShapeConfigProviding, Hashable {
         _dequeue(collectionView, indexPath, tapDelegate)
     }
 
-    // Diffable identity: only id.
+}
+
+nonisolated extension AnyShapeRenderable: Hashable {
     static func == (lhs: AnyShapeRenderable, rhs: AnyShapeRenderable) -> Bool { lhs.id == rhs.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
