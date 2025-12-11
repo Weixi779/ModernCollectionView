@@ -2,7 +2,7 @@ import UIKit
 import SwiftUI
 
 final class ShapeCollectionViewController: UICollectionViewController {
-    private let store = ShapeItemStore(initialItems: ShapeRenderItem.orderedSeedData().map { $0.eraseToAny() })
+    private let store = ShapeItemStore(initialItems: ShapeFactory.orderedSeedData())
     @ViewLoading
     private var dataSource: ShapeDataSource
 
@@ -113,7 +113,7 @@ private extension ShapeCollectionViewController {
 
     func insertItem() {
         let newId = store.itemCount + 1
-        let newItem = ShapeRenderItem.random(id: newId).eraseToAny()
+        let newItem = ShapeFactory.random(id: newId)
 
         var snapshot = dataSource.snapshot()
         store.append(newItem, snapshot: &snapshot)
@@ -122,7 +122,7 @@ private extension ShapeCollectionViewController {
 
     @objc
     func resetData() {
-        store.reset(to: ShapeRenderItem.orderedSeedData().map { $0.eraseToAny() })
+        store.reset(to: ShapeFactory.orderedSeedData())
         applySnapshot()
     }
 }
