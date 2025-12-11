@@ -19,15 +19,20 @@ protocol ShapeRenderRandomizable {
     func randomized() -> Self
 }
 
-/// Shared behavior for rendering items to generate and mutate themselves.
-protocol ShapeRenderable: ShapeIdentifiable, ShapeRenderRandomizable {
+/// Provides typed content for a renderable.
+protocol ShapeContentProviding {
     associatedtype Content: ShapeContentRandomizable & Hashable
     var content: Content { get }
 }
 
-/// Common behavior for dequeuing cells for a render item.
-protocol ShapeCellRegistering {
+/// Provides content configuration and cell dequeuing.
+protocol ShapeConfigProviding {
+    func makeContentConfiguration(tapDelegate: ShapeTapHandling?) -> ShapeConfig
     func dequeueCell(in collectionView: UICollectionView,
                      indexPath: IndexPath,
                      tapDelegate: ShapeTapHandling?) -> UICollectionViewCell
 }
+
+/// Shared behavior for rendering items to generate and mutate themselves.
+/// Composition of identity, randomization, content, and configuration.
+protocol ShapeRenderable: ShapeIdentifiable, ShapeRenderRandomizable, ShapeContentProviding, ShapeConfigProviding {}

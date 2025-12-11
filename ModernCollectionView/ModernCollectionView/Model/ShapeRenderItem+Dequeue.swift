@@ -1,30 +1,32 @@
 import UIKit
 
-extension ShapeRenderItem: ShapeCellRegistering {
+extension ShapeRenderItem: ShapeConfigProviding {
+    /// Type-erase the concrete render item for use in snapshots.
     func dequeueCell(in collectionView: UICollectionView,
                      indexPath: IndexPath,
                      tapDelegate: ShapeTapHandling?) -> UICollectionViewCell {
         switch self {
         case .square(let model):
-            let cell: SquareShapeCell = collectionView.dequeueReusableCell(for: indexPath)
-            cell.contentConfiguration = model.makeContentConfiguration(tapDelegate: tapDelegate)
-            cell.backgroundConfiguration = UIBackgroundConfiguration.clear()
-            return cell
+            return model.dequeueCell(in: collectionView, indexPath: indexPath, tapDelegate: tapDelegate)
         case .circle(let model):
-            let cell: CircleShapeCell = collectionView.dequeueReusableCell(for: indexPath)
-            cell.contentConfiguration = model.makeContentConfiguration(tapDelegate: tapDelegate)
-            cell.backgroundConfiguration = UIBackgroundConfiguration.clear()
-            return cell
+            return model.dequeueCell(in: collectionView, indexPath: indexPath, tapDelegate: tapDelegate)
         case .triangle(let model):
-            let cell: TriangleShapeCell = collectionView.dequeueReusableCell(for: indexPath)
-            cell.contentConfiguration = model.makeContentConfiguration(tapDelegate: tapDelegate)
-            cell.backgroundConfiguration = UIBackgroundConfiguration.clear()
-            return cell
+            return model.dequeueCell(in: collectionView, indexPath: indexPath, tapDelegate: tapDelegate)
         case .diamond(let model):
-            let cell: DiamondShapeCell = collectionView.dequeueReusableCell(for: indexPath)
-            cell.contentConfiguration = model.makeContentConfiguration(tapDelegate: tapDelegate)
-            cell.backgroundConfiguration = UIBackgroundConfiguration.clear()
-            return cell
+            return model.dequeueCell(in: collectionView, indexPath: indexPath, tapDelegate: tapDelegate)
+        }
+    }
+
+    func makeContentConfiguration(tapDelegate: ShapeTapHandling?) -> ShapeConfig {
+        switch self {
+        case .square(let model):
+            return model.makeContentConfiguration(tapDelegate: tapDelegate)
+        case .circle(let model):
+            return model.makeContentConfiguration(tapDelegate: tapDelegate)
+        case .triangle(let model):
+            return model.makeContentConfiguration(tapDelegate: tapDelegate)
+        case .diamond(let model):
+            return model.makeContentConfiguration(tapDelegate: tapDelegate)
         }
     }
 }

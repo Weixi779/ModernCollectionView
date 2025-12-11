@@ -34,7 +34,7 @@ struct SquareRenderItem: ShapeRenderable {
     static func random(id: Int) -> Self { .init(id: id, content: SquareContent.random()) }
     func randomized() -> Self { .init(id: id, content: content.randomized()) }
 
-    func makeContentConfiguration(tapDelegate: ShapeTapHandling?) -> ShapeConfiguration {
+    func makeContentConfiguration(tapDelegate: ShapeTapHandling?) -> ShapeConfig {
         UIHostingConfiguration {
             WrapLayout(itemSpacing: 12, lineSpacing: 12) {
                 ForEach(Array(content.items.enumerated()), id: \.offset) { element in
@@ -46,5 +46,14 @@ struct SquareRenderItem: ShapeRenderable {
             .padding(.horizontal, 12)
             .padding(.vertical, 12)
         }
+    }
+
+    func dequeueCell(in collectionView: UICollectionView,
+                     indexPath: IndexPath,
+                     tapDelegate: ShapeTapHandling?) -> UICollectionViewCell {
+        let cell: SquareShapeCell = collectionView.dequeueReusableCell(for: indexPath)
+        cell.contentConfiguration = makeContentConfiguration(tapDelegate: tapDelegate)
+        cell.backgroundConfiguration = UIBackgroundConfiguration.clear()
+        return cell
     }
 }

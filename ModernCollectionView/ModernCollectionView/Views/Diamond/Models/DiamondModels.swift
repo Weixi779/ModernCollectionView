@@ -33,12 +33,21 @@ struct DiamondRenderItem: ShapeRenderable {
     static func random(id: Int) -> Self { .init(id: id, content: DiamondContent.random()) }
     func randomized() -> Self { .init(id: id, content: content.randomized()) }
 
-    func makeContentConfiguration(tapDelegate: ShapeTapHandling?) -> ShapeConfiguration {
+    func makeContentConfiguration(tapDelegate: ShapeTapHandling?) -> ShapeConfig {
         UIHostingConfiguration {
             DiamondItemView(content: self, onTap: {
                 tapDelegate?.handleTap(itemID: id)
             })
                 .padding(12)
         }
+    }
+
+    func dequeueCell(in collectionView: UICollectionView,
+                     indexPath: IndexPath,
+                     tapDelegate: ShapeTapHandling?) -> UICollectionViewCell {
+        let cell: DiamondShapeCell = collectionView.dequeueReusableCell(for: indexPath)
+        cell.contentConfiguration = makeContentConfiguration(tapDelegate: tapDelegate)
+        cell.backgroundConfiguration = UIBackgroundConfiguration.clear()
+        return cell
     }
 }

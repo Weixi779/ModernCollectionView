@@ -27,12 +27,21 @@ struct CircleRenderItem: ShapeRenderable {
     static func random(id: Int) -> Self { .init(id: id, content: CircleContent.random()) }
     func randomized() -> Self { .init(id: id, content: content.randomized()) }
 
-    func makeContentConfiguration(tapDelegate: ShapeTapHandling?) -> ShapeConfiguration {
+    func makeContentConfiguration(tapDelegate: ShapeTapHandling?) -> ShapeConfig {
         UIHostingConfiguration {
             CircleItemView(content: self) {
                 tapDelegate?.handleTap(itemID: id)
             }
             .padding(12)
         }
+    }
+
+    func dequeueCell(in collectionView: UICollectionView,
+                     indexPath: IndexPath,
+                     tapDelegate: ShapeTapHandling?) -> UICollectionViewCell {
+        let cell: CircleShapeCell = collectionView.dequeueReusableCell(for: indexPath)
+        cell.contentConfiguration = makeContentConfiguration(tapDelegate: tapDelegate)
+        cell.backgroundConfiguration = UIBackgroundConfiguration.clear()
+        return cell
     }
 }
