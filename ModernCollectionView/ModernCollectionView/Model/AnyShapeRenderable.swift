@@ -1,8 +1,8 @@
 import UIKit
 
-/// Type-erased wrapper over any `ShapeRenderable & ShapeCellRegistering`.
-/// Mirrors Combine's AnyPublisher 思路：用闭包转发需要的行为，隐藏泛型/关联类型。
-struct AnyShapeRenderable: Hashable, ShapeConfigProviding {
+/// Type-erased wrapper over any `ShapeRenderable`.
+/// Mirrors Combine's AnyPublisher style: forward behaviors via closures, hide generics/associated types.
+struct AnyShapeRenderable: ShapeConfigProviding, Hashable {
     private let _id: () -> Int
     private let _kind: () -> ShapeKind
     private let _randomized: () -> AnyShapeRenderable
