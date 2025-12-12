@@ -1,5 +1,5 @@
 import UIKit
 import SwiftUI
 
-final class CircleShapeCell: UICollectionViewListCell {
+final class CircleShapeCell: UICollectionViewCell {
 }

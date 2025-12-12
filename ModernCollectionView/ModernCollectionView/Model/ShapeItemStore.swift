@@ -1,8 +1,8 @@
 import UIKit
 
 /// Maintains render items and provides helper APIs to mutate a snapshot.
-typealias ShapeSnapshot = NSDiffableDataSourceSnapshot<ShapeSection, AnyShapeRenderable>
-typealias ShapeDataSource = UICollectionViewDiffableDataSource<ShapeSection, AnyShapeRenderable>
+typealias ShapeSnapshot = NSDiffableDataSourceSnapshot<Int, AnyShapeRenderable>
+typealias ShapeDataSource = UICollectionViewDiffableDataSource<Int, AnyShapeRenderable>
 
 final class ShapeItemStore {
 
@@ -45,7 +45,7 @@ final class ShapeItemStore {
     /// Append a new item and update the provided snapshot in-place.
     func append(_ item: AnyShapeRenderable, snapshot: inout ShapeSnapshot) {
         items.append(item)
-        let section = ShapeSection(id: item.id)
+        let section = item.id
         snapshot.appendSections([section])
         snapshot.appendItems([item], toSection: section)
     }
@@ -54,7 +54,7 @@ final class ShapeItemStore {
     func snapshot() -> ShapeSnapshot {
         var snapshot = ShapeSnapshot()
         for item in items {
-            let section = ShapeSection(id: item.id)
+            let section = item.id
             snapshot.appendSections([section])
             snapshot.appendItems([item], toSection: section)
         }
