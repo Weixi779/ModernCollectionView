@@ -5,6 +5,8 @@ final class ShapeCollectionViewController: UICollectionViewController {
     private let store = ShapeItemStore(initialItems: ShapeFactory.orderedSeedData())
     @ViewLoading
     private var dataSource: ShapeDataSource
+    private var viewState = ShapeViewState()
+    private var selectedIDs = Set<Int>()
 
     init() {
         super.init(collectionViewLayout: ShapeCollectionViewController.makeCompositionalLayout(runsProvider: { [] }))
@@ -76,8 +78,14 @@ private extension ShapeCollectionViewController {
         let resetAction = UIAction(title: "Reset", image: UIImage(systemName: "arrow.counterclockwise")) { [weak self] _ in
             self?.resetData()
         }
+        let selectAction = UIAction(title: "Select", image: UIImage(systemName: "checkmark.circle")) { [weak self] _ in
+            guard let self else { return }
+            viewState.isSelectionMode.toggle()
+            selectedIDs.removeAll()
+            applySnapshot(animating: false)
+        }
 
-        let menu = UIMenu(children: [addAction, shuffleAction, resetAction])
+        let menu = UIMenu(children: [addAction, shuffleAction, resetAction, selectAction])
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: nil, image: UIImage(systemName: "ellipsis.circle"), primaryAction: nil, menu: menu)
     }
 }
@@ -94,7 +102,12 @@ private extension ShapeCollectionViewController {
     func configureDataSource() {
         dataSource = ShapeDataSource(collectionView: collectionView) { [weak self] collectionView, indexPath, item in
             guard let self, let latest = store.item(for: item.id) else { return UICollectionViewCell() }
-            return latest.dequeueCell(in: collectionView, indexPath: indexPath, tapDelegate: self)
+            let cell = latest.dequeueCell(in: collectionView,
+                                          indexPath: indexPath,
+                                          viewState: viewState,
+                                          tapDelegate: self)
+            cell.isSelected = selectedIDs.contains(item.id)
+            return cell
         }
     }
 

@@ -39,6 +39,7 @@ struct TriangleRenderItem: ShapeRenderable {
 
     func dequeueCell(in collectionView: UICollectionView,
                      indexPath: IndexPath,
+                     viewState: ShapeViewState,
                      tapDelegate: ShapeTapHandling?) -> UICollectionViewCell {
         let cell: TriangleShapeCell = collectionView.dequeueReusableCell(for: indexPath)
         cell.contentConfiguration = makeContentConfiguration(tapDelegate: tapDelegate)

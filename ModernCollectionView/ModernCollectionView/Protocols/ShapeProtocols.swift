@@ -30,6 +30,7 @@ protocol ShapeConfigProviding {
     func makeContentConfiguration(tapDelegate: ShapeTapHandling?) -> ShapeConfig
     func dequeueCell(in collectionView: UICollectionView,
                      indexPath: IndexPath,
+                     viewState: ShapeViewState,
                      tapDelegate: ShapeTapHandling?) -> UICollectionViewCell
 }
 

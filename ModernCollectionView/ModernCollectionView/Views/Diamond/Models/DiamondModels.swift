@@ -44,6 +44,7 @@ struct DiamondRenderItem: ShapeRenderable {
 
     func dequeueCell(in collectionView: UICollectionView,
                      indexPath: IndexPath,
+                     viewState: ShapeViewState,
                      tapDelegate: ShapeTapHandling?) -> UICollectionViewCell {
         let cell: DiamondShapeCell = collectionView.dequeueReusableCell(for: indexPath)
         cell.contentConfiguration = makeContentConfiguration(tapDelegate: tapDelegate)

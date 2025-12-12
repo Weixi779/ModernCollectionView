@@ -50,6 +50,7 @@ struct SquareRenderItem: ShapeRenderable {
 
     func dequeueCell(in collectionView: UICollectionView,
                      indexPath: IndexPath,
+                     viewState: ShapeViewState,
                      tapDelegate: ShapeTapHandling?) -> UICollectionViewCell {
         let cell: SquareShapeCell = collectionView.dequeueReusableCell(for: indexPath)
         cell.contentConfiguration = makeContentConfiguration(tapDelegate: tapDelegate)

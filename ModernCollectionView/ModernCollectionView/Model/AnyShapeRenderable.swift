@@ -7,15 +7,15 @@ struct AnyShapeRenderable: ShapeConfigProviding {
     private let _kind: () -> ShapeKind
     private let _randomized: () -> AnyShapeRenderable
     private let _config: (ShapeTapHandling?) -> ShapeConfig
-    private let _dequeue: (UICollectionView, IndexPath, ShapeTapHandling?) -> UICollectionViewCell
+    private let _dequeue: (UICollectionView, IndexPath, ShapeViewState, ShapeTapHandling?) -> UICollectionViewCell
 
     init<R: ShapeRenderable>(_ base: R) {
         _id = { base.id }
         _kind = { base.kind }
         _randomized = { AnyShapeRenderable(base.randomized()) }
         _config = { tapDelegate in base.makeContentConfiguration(tapDelegate: tapDelegate) }
-        _dequeue = { collectionView, indexPath, tapDelegate in
-            base.dequeueCell(in: collectionView, indexPath: indexPath, tapDelegate: tapDelegate)
+        _dequeue = { collectionView, indexPath, viewState, tapDelegate in
+            base.dequeueCell(in: collectionView, indexPath: indexPath, viewState: viewState, tapDelegate: tapDelegate)
         }
     }
 
@@ -29,9 +29,10 @@ struct AnyShapeRenderable: ShapeConfigProviding {
     }
 
     func dequeueCell(in collectionView: UICollectionView,
-                     indexPath: IndexPath,
-                     tapDelegate: ShapeTapHandling?) -> UICollectionViewCell {
-        _dequeue(collectionView, indexPath, tapDelegate)
+                                 indexPath: IndexPath,
+                                 viewState: ShapeViewState,
+                                 tapDelegate: ShapeTapHandling?) -> UICollectionViewCell {
+        _dequeue(collectionView, indexPath, viewState, tapDelegate)
     }
 
 }
